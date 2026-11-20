@@ -39,19 +39,17 @@
                     </main>
                 </my-modules>
 
-                <!-- Defines each module status (template "statuses"). The Status filter and the
-                     status badge of a module page link to it. -->
-                <module-statuses j:templateName="statuses" jcr:primaryType="jnt:page">
+                <!-- The validation dashboard of the store administrators: the versions waiting
+                     for a check, the rejected ones, and the approved ones to invalidate. -->
+                <validations j:templateName="default" jcr:primaryType="jnt:page">
                     <j:translation_en jcr:language="en"
                                       jcr:primaryType="jnt:translation"
                                       jcr:mixinTypes="mix:title"
-                                      jcr:title="Module statuses"/>
-                    <j:translation_fr jcr:language="fr"
-                                      jcr:primaryType="jnt:translation"
-                                      jcr:mixinTypes="mix:title"
-                                      jcr:title="Statuts des modules"/>
-                    <main jcr:primaryType="jnt:contentList"/>
-                </module-statuses>
+                                      jcr:title="Validations"/>
+                    <main jcr:primaryType="jnt:contentList">
+                        <dashboard jcr:primaryType="jnt:forgeValidationDashboard"/>
+                    </main>
+                </validations>
             </home>
 
             <contents jcr:primaryType="jnt:contentFolder">
