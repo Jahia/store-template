@@ -140,6 +140,16 @@
       "refreshing": "Reading the repository…",
       "refreshed": "Refreshed",
       "error": "Refresh failed - please try again."
+    },
+    "delete": {
+      "remove": "Delete module",
+      "unregister": "Remove from the store",
+      "confirmPrompt": "Delete this module and all its versions?",
+      "confirmUnregister": "Remove this module from the store? The repository is untouched.",
+      "confirm": "Delete",
+      "cancel": "Cancel",
+      "deleting": "Deleting…",
+      "error": "Could not remove the module - check your permissions and try again."
     }
   },
   "publish": {
@@ -263,26 +273,7 @@
       "deleting": "Deleting…",
       "error": "Could not remove the version - check your permissions and try again."
     },
-    "security": {
-      "badge": "Security fix",
-      "source": "reported by the module owner",
-      "severity": "Severity:",
-      "severities": {
-        "low": "low",
-        "medium": "medium",
-        "high": "high",
-        "critical": "critical"
-      },
-      "edit": "Edit security information",
-      "legend": "Security information",
-      "flag": "This version contains security fixes",
-      "severityNone": "Not specified",
-      "references": "References",
-      "referencesHelp": "JSA, CVE or GHSA identifiers, separated by commas or spaces. Example: JSA-2026-0036.1066.",
-      "referencesInvalid": "Not a JSA, CVE or GHSA identifier:",
-      "note": "Note for administrators",
-      "error": "Save failed - check your permissions and try again."
-    }
+    "disabled": "disabled"
   },
   "screenshots": {
     "empty": "No screenshots.",
@@ -306,5 +297,10 @@
     "next": "Next",
     "title": "Screenshot viewer",
     "image": "Screenshot"
+  },
+  "card": {
+    "source": {
+      "git": "Git"
+    }
   }
 }
