@@ -263,7 +263,8 @@
       "error": "Save failed - check your permissions and try again.",
       "tooLong": "This changelog is too long to save. It holds at most {{max}} characters.",
       "ariaLabel": "Changelog",
-      "loading": "Loading editor…"
+      "loading": "Loading editor…",
+      "link": "Changelog on the repository"
     },
     "delete": {
       "remove": "Remove version",
@@ -273,7 +274,8 @@
       "deleting": "Deleting…",
       "error": "Could not remove the version - check your permissions and try again."
     },
-    "disabled": "disabled"
+    "disabled": "disabled",
+    "tag": "Tag"
   },
   "screenshots": {
     "empty": "No screenshots.",
