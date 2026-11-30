@@ -11,6 +11,7 @@ import filterStyles from "~/components/forge/store-filter.module.css";
 import { FORGE_STATUSES, forgeCategoryOptions } from "~/components/forge/forgeFacets";
 import { latestReleaseDates } from "~/components/forge/versions";
 import { sql } from "~/components/forge/nodeProps";
+import { SEARCH_SITE_PARAM, searchQueryParts } from "~/components/forge/searchScope";
 import FilterAutoSubmit from "~/components/forge/FilterAutoSubmit.client";
 
 interface ForgeModulesListProps {
@@ -160,7 +161,7 @@ jahiaComponent(
     // rather than with URLSearchParams, which is not available in the GraalJS SSR runtime. ----
     const pageHref = (n: number): string => {
       const parts: string[] = [];
-      if (term) parts.push(`src_terms=${encodeURIComponent(term)}`);
+      parts.push(...searchQueryParts(term, site.getSiteKey()));
       for (const s of statuses) parts.push(`status=${encodeURIComponent(s)}`);
       for (const c of categories) parts.push(`category=${encodeURIComponent(c)}`);
       if (sort === "name") parts.push(`sort=name`);
@@ -187,6 +188,8 @@ jahiaComponent(
             {/* Text search lives in the header's global search — carry the active term so toggling
                 a facet keeps it (a GET form only submits its own fields). */}
             {term && <input type="hidden" name="src_terms" value={term} />}
+            {/* With the keyword, its site scope: see searchScope.ts. */}
+            {term && <input type="hidden" name={SEARCH_SITE_PARAM} value={site.getSiteKey()} />}
             {/* Sort order. In the same GET form, so it auto-applies on change (FilterAutoSubmit)
                 and is carried alongside the facets; the chosen value persists via the URL. */}
             <div className={filterStyles.sortRow}>
