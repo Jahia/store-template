@@ -63,20 +63,20 @@
   "statusGuide": {
     "link": "What the statuses mean",
     "title": "Module statuses",
-    "intro": "Each module in the store has a status. The status tells you who maintains the module, and whether Jahia recommends it for production use.",
+    "intro": "Each module in the store has a status. The status tells you who builds the module, and whether Jahia supports it.",
     "short": {
-      "supported": "Passes every Jahia quality check, and Jahia recommends it for production.",
-      "community-reviewed": "Maintained by the community and reviewed by Jahia. Jahia does not support it.",
-      "community": "Maintained by the community. Jahia does not check its quality or support it.",
+      "supported": "Officially supported by Jahia. The support team helps you with any issue.",
+      "community-reviewed": "Matches the Jahia technical stack, scanned for security vulnerabilities and actively maintained. Not supported by Jahia.",
+      "community": "Contributed by a Jahian or a community member. Jahia does not check its quality or support it.",
       "labs": "A Jahia proof of concept, released to gauge interest. Not supported, not for production.",
       "legacy": "Its source repository is archived. The module stays available, with no new development."
     },
     "long": {
-      "supported": "A supported module passes every quality check of Jahia, and Jahia recommends it for production use.",
-      "community-reviewed": "A reviewed community module is built and maintained by its community. Jahia reviewed the module, but does not support it. You decide whether it fits your production use.",
-      "community": "A community module is built and maintained by its community. Jahia does not check that it meets the quality level of a supported module, and does not support it. You decide whether it fits your production use.",
-      "labs": "A labs module usually comes from a proof of concept. Jahia releases it to gauge interest in its features, so the module can be incomplete. Jahia does not support it and does not recommend it for production use.",
-      "legacy": "The source repository of a legacy module is archived, so the module gets no new development. The module stays available in the store, and you can still fork its repository."
+      "supported": "Built by the Jahia engineering team and officially supported by Jahia. If you have an issue with the module, the Jahia support team helps you.",
+      "community-reviewed": "Matches the Jahia technical stack, has been scanned for security vulnerabilities and is actively maintained. Jahia does not support it, but you can open issues on its GitHub repository.",
+      "community": "Contributed by a Jahian or by an external member of the community. Jahia does not check its quality and does not support it.",
+      "labs": "Usually comes from a proof of concept. Jahia releases it to gauge interest in its features, so it can be incomplete. Jahia does not support it and does not recommend it for production use.",
+      "legacy": "Its source repository is archived, so the module gets no new development. The module stays available in the store, and you can still fork its repository."
     }
   },
   "modulesList": {
