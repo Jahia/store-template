@@ -19,7 +19,13 @@ import {
   versionDownloadUrl,
 } from "./versions";
 import { forgeDependencyGraph } from "./dependencies";
-import { FORGE_STATUSES, forgeCategoryOptions, forgeStatusLabel } from "./forgeFacets";
+import {
+  FORGE_STATUSES,
+  forgeCategoryOptions,
+  forgeStatusLabel,
+  forgeStatusSummary,
+} from "./forgeFacets";
+import { statusGuideAnchor, statusGuideUrl } from "./statusGuide";
 import { buildEditorLabels } from "./editorLabels";
 import Lightbox from "./Lightbox.client";
 import ModuleEditor from "./ModuleEditor.client";
@@ -125,6 +131,10 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const license = sanitizeHtml(str(node, "license"));
   const codeRepository = str(node, "codeRepository");
   const status = str(node, "status");
+  // The badge shows the short definition of the status on hover and keyboard focus, and links to
+  // its long definition when the site has a status guide page.
+  const statusSummary = status ? forgeStatusSummary(t, status) : "";
+  const statusGuide = status ? statusGuideUrl(renderContext.getSite()) : null;
   const icon = forgeIconUrl(node);
   const shots = screenshotItems(node);
   const screenshotsPath = childPath(node, "screenshots");
@@ -199,9 +209,31 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
         <div className={styles.headMain}>
           <h1 className={styles.title}>{title}</h1>
           <div className={styles.badges}>
-            {status && (
-              <span className={clsx(styles.badge, styles.status)} data-status={status}>
-                {forgeStatusLabel(t, status)}
+            {status &&
+              (statusGuide ? (
+                <a
+                  className={clsx(styles.badge, styles.status, styles.statusLink)}
+                  href={`${statusGuide}#${statusGuideAnchor(status)}`}
+                  data-status={status}
+                  data-tooltip={statusSummary || undefined}
+                  aria-describedby={statusSummary ? "detail-status-summary" : undefined}
+                >
+                  {forgeStatusLabel(t, status)}
+                </a>
+              ) : (
+                <span
+                  className={clsx(styles.badge, styles.status)}
+                  data-status={status}
+                  data-tooltip={statusSummary || undefined}
+                  aria-describedby={statusSummary ? "detail-status-summary" : undefined}
+                >
+                  {forgeStatusLabel(t, status)}
+                </span>
+              ))}
+            {/* The accessible description of the badge: the tooltip text, which ::after does not expose. */}
+            {statusSummary && (
+              <span id="detail-status-summary" hidden>
+                {statusSummary}
               </span>
             )}
           </div>

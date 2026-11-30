@@ -28,6 +28,17 @@ export function forgeStatusLabel(
   return t(`statuses.${status.toLowerCase()}`, { defaultValue: status });
 }
 
+/**
+ * The one-sentence definition of a stored status, from the `statusGuide.short` locale map, or an
+ * empty string for a status with no definition. The lookup is case-insensitive, as for the label.
+ */
+export function forgeStatusSummary(
+  t: (key: string, options: { defaultValue: string }) => string,
+  status: string,
+): string {
+  return t(`statusGuide.short.${status.toLowerCase()}`, { defaultValue: "" });
+}
+
 export interface ForgeCategoryOption {
   uuid: string;
   name: string;

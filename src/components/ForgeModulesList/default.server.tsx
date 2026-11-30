@@ -9,6 +9,7 @@ import type { JCRNodeWrapper } from "org.jahia.services.content";
 import styles from "~/components/forge/forge.module.css";
 import filterStyles from "~/components/forge/store-filter.module.css";
 import { FORGE_STATUSES, forgeCategoryOptions, forgeStatusLabel } from "~/components/forge/forgeFacets";
+import { statusGuideUrl } from "~/components/forge/statusGuide";
 import { latestReleaseDates } from "~/components/forge/versions";
 import { sql } from "~/components/forge/nodeProps";
 import FilterAutoSubmit from "~/components/forge/FilterAutoSubmit.client";
@@ -110,6 +111,8 @@ jahiaComponent(
     const categoryOptions = forgeCategoryOptions(site.getSiteKey(), session);
     const allowedCategoryUuids = new Set(categoryOptions.map((c) => c.uuid));
     const categories = selectedCategories.filter((u) => allowedCategoryUuids.has(u));
+    // The page that defines each status, linked under the Status facet when the site has one.
+    const statusGuide = statusGuideUrl(site);
 
     // ---- build the (filtered) query ----
     const where = buildWhere(basePath, term, categories);
@@ -215,6 +218,11 @@ jahiaComponent(
                     <span>{forgeStatusLabel(t, s)}</span>
                   </label>
                 ))}
+              {statusGuide && (
+                <a className={filterStyles.guideLink} href={statusGuide} data-status-guide-link="">
+                  {t("statusGuide.link")}
+                </a>
+              )}
             </fieldset>
             {categoryOptions.length > 0 && (
               <fieldset className={filterStyles.facets}>

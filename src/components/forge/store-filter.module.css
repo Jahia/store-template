@@ -97,3 +97,15 @@
   margin-top: 0.25rem;
   width: 100%;
 }
+
+/* "What the statuses mean": the link under the Status facet to the page that defines each status. */
+.guideLink {
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.guideLink:hover {
+  color: var(--color-accent-hover);
+}
