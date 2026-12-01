@@ -162,11 +162,48 @@
   font-weight: 600;
   padding: 0.18rem 0.6rem;
   border-radius: 999px;
-  text-transform: capitalize;
 }
 .status {
   background: var(--color-surface-2);
   color: var(--color-text-muted);
+}
+/* The badge links to the definition of its status on the status guide page. */
+.statusLink:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+/* The short definition of the status, shown on hover AND keyboard focus. aria-describedby
+   carries the same text for assistive tech. As the badge's own ::after, the tooltip keeps
+   :hover, so the pointer can move onto it (WCAG 2.2 SC 1.4.13). */
+.status[data-tooltip] {
+  position: relative;
+}
+.status[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: min(20rem, 80vw);
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+  background: var(--color-navy);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: normal;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: opacity 150ms var(--ease), transform 150ms var(--ease), visibility 150ms;
+}
+.status[data-tooltip]:hover::after,
+.status[data-tooltip]:focus-visible::after {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .section {
@@ -399,9 +436,6 @@
 .meta dd {
   margin: 0;
   word-break: break-word;
-}
-.metaStatus {
-  text-transform: capitalize;
 }
 
 .tagList {

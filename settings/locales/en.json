@@ -52,6 +52,33 @@
       "name": "Name (A–Z)"
     }
   },
+  "statuses": {
+    "community": "Community",
+    "community-reviewed": "Community (reviewed)",
+    "labs": "Labs",
+    "prereleased": "Prereleased",
+    "supported": "Supported",
+    "legacy": "Legacy"
+  },
+  "statusGuide": {
+    "link": "What the statuses mean",
+    "title": "Module statuses",
+    "intro": "Each module in the store has a status. The status tells you who builds the module, and whether Jahia supports it.",
+    "short": {
+      "supported": "Officially supported by Jahia. The support team helps you with any issue.",
+      "community-reviewed": "Matches the Jahia technical stack, scanned for security vulnerabilities and actively maintained. Not supported by Jahia.",
+      "community": "Contributed by a Jahian or a community member. Jahia does not check its quality or support it.",
+      "labs": "A Jahia proof of concept, released to gauge interest. Not supported, not for production.",
+      "legacy": "Its source repository is archived. The module stays available, with no new development."
+    },
+    "long": {
+      "supported": "Built by the Jahia engineering team and officially supported by Jahia. If you have an issue with the module, the Jahia support team helps you.",
+      "community-reviewed": "Matches the Jahia technical stack, has been scanned for security vulnerabilities and is actively maintained. Jahia does not support it, but you can open issues on its GitHub repository.",
+      "community": "Contributed by a Jahian or by an external member of the community. Jahia does not check its quality and does not support it.",
+      "labs": "Usually comes from a proof of concept. Jahia releases it to gauge interest in its features, so it can be incomplete. Jahia does not support it and does not recommend it for production use.",
+      "legacy": "Its source repository is archived, so the module gets no new development. The module stays available in the store, and you can still fork its repository."
+    }
+  },
   "modulesList": {
     "empty": "No published modules yet.",
     "showingCount": "Showing {{shown}} of {{total}} modules",

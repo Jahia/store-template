@@ -1,5 +1,20 @@
 # Changelog
 
+## 5.2.0 (unreleased)
+
+**Requires `jahia-store` 5.3.0**, which defines the `community-reviewed` status.
+
+### Added
+
+- **Community (reviewed) status.** Module owners can pick *Community (reviewed)* in the module editor, and
+  the storefront offers it as a Status filter. Each status now shows a label from the locales (`statuses`)
+  instead of its capitalized key.
+- **Status definitions.** A new page template, *Store page (module statuses)*, defines each status. A new
+  store gets a *Module statuses* page on it. The Status filter links to that page with *What the statuses
+  mean*. On a module page, the status badge shows a one-sentence definition on hover and keyboard focus,
+  and links to the full definition. An existing store gets the link and the badge link once an
+  administrator creates a page on that template. The definitions come from the locales (`statusGuide`).
+
 ## 5.1.0 (2026-11-18)
 
 **Requires `jahia-store` 5.2.0**, which defines the version security properties, the security advisories

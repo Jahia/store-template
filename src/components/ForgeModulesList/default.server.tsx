@@ -8,7 +8,8 @@ import { useTranslation } from "react-i18next";
 import type { JCRNodeWrapper } from "org.jahia.services.content";
 import styles from "~/components/forge/forge.module.css";
 import filterStyles from "~/components/forge/store-filter.module.css";
-import { FORGE_STATUSES, forgeCategoryOptions } from "~/components/forge/forgeFacets";
+import { FORGE_STATUSES, forgeCategoryOptions, forgeStatusLabel } from "~/components/forge/forgeFacets";
+import { statusGuideUrl } from "~/components/forge/statusGuide";
 import { latestReleaseDates } from "~/components/forge/versions";
 import { sql } from "~/components/forge/nodeProps";
 import { SEARCH_SITE_PARAM, searchQueryParts } from "~/components/forge/searchScope";
@@ -111,6 +112,8 @@ jahiaComponent(
     const categoryOptions = forgeCategoryOptions(site.getSiteKey(), session);
     const allowedCategoryUuids = new Set(categoryOptions.map((c) => c.uuid));
     const categories = selectedCategories.filter((u) => allowedCategoryUuids.has(u));
+    // The page that defines each status, linked under the Status facet when the site has one.
+    const statusGuide = statusGuideUrl(site);
 
     // ---- build the (filtered) query ----
     const where = buildWhere(basePath, term, categories);
@@ -215,9 +218,14 @@ jahiaComponent(
                 .map((s) => (
                   <label key={s} className={filterStyles.facet}>
                     <input type="checkbox" name="status" value={s} defaultChecked={statuses.includes(s)} />
-                    <span className={filterStyles.facetStatus}>{s}</span>
+                    <span>{forgeStatusLabel(t, s)}</span>
                   </label>
                 ))}
+              {statusGuide && (
+                <a className={filterStyles.guideLink} href={statusGuide} data-status-guide-link="">
+                  {t("statusGuide.link")}
+                </a>
+              )}
             </fieldset>
             {categoryOptions.length > 0 && (
               <fieldset className={filterStyles.facets}>
