@@ -74,6 +74,11 @@ export function requiredJahiaVersion(version: JCRNodeWrapper | undefined): strin
 /** Bound the catalogue-wide release-date scan so an unbounded version set can never run away. */
 const RELEASE_SCAN_CAP = 20000;
 
+/** How long a catalogue's release-date map is reused before it is scanned again. */
+export const RELEASE_DATES_TTL_MS = 60_000;
+
+const releaseDatesByCatalogue = new Map<string, { scannedAt: number; dates: ReadonlyMap<string, string> }>();
+
 /**
  * Map of module/package identifier → ISO last-modified ("release") date of its newest published
  * version, across the catalogue under `basePath`. Powers the storefront list's "newest release
@@ -88,7 +93,17 @@ const RELEASE_SCAN_CAP = 20000;
 export function latestReleaseDates(
   session: JCRSessionWrapper,
   basePath: string,
-): Map<string, string> {
+): ReadonlyMap<string, string> {
+  const catalogueKey = `${session.getWorkspace().getName()}:${basePath}`;
+  const now = Date.now();
+  const reused = releaseDatesByCatalogue.get(catalogueKey);
+  if (reused && now - reused.scannedAt < RELEASE_DATES_TTL_MS) return reused.dates;
+  const dates = scanLatestReleaseDates(session, basePath);
+  releaseDatesByCatalogue.set(catalogueKey, { scannedAt: now, dates });
+  return dates;
+}
+
+function scanLatestReleaseDates(session: JCRSessionWrapper, basePath: string): ReadonlyMap<string, string> {
   const escaped = sql(basePath);
   const dates = new Map<string, string>();
   const scan = (type: string): void => {

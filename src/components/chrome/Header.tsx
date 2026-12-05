@@ -145,7 +145,8 @@ export function Header(): JSX.Element {
   // server-side. Status/Category faceting lives in that page's left filter rail, not here.
   const searchUrl = homeUrl;
   const request = renderContext.getRequest();
-  const searchTerm = (request.getParameter("src_terms") || "").trim();
+  // Detail pages are cached without the search parameter: their search box starts empty.
+  const searchTerm = isForgeEntry ? "" : (request.getParameter("src_terms") || "").trim();
 
   // SUPPORT-687 — store.jahia.com is locked down at HAProxy so the public internet gets
   // anonymous, read-only use only; /cms/login is restricted to Jahia's VPN. Every

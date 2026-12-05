@@ -1,6 +1,7 @@
 import { jahiaComponent } from "@jahia/javascript-modules-library";
 import { Layout } from "~/templates/Layout";
 import { ForgeEntryDetail } from "~/components/forge/ForgeEntryDetail";
+import { addSubtreeCacheDependency, DETAIL_CACHE_PROPERTIES } from "~/components/forge/renderCache";
 
 /**
  * Content template: renders a forge module as a full detail page (main resource).
@@ -12,12 +13,12 @@ jahiaComponent(
     name: "default",
     displayName: "Module page",
     componentType: "template",
-    // Render fresh so in-site edits show immediately (the cached fragment's
-    // flush races the editor's reload). Revisit with cache dependencies in the
-    // Phase 5 perf pass.
-    properties: { "cache.expiration": "0" },
+    // Cached per user for a bounded time; edits of the entry or of any node below it
+    // (versions, screenshots, video) flush it.
+    properties: DETAIL_CACHE_PROPERTIES,
   },
-  (_props, { currentNode }) => {
+  (_props, { currentNode, renderContext }) => {
+    addSubtreeCacheDependency(currentNode.getPath(), renderContext);
     const title = currentNode.hasProperty("jcr:title")
       ? currentNode.getProperty("jcr:title").getString()
       : currentNode.getName();
