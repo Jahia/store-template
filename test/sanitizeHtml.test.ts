@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { sanitizeHtml } from "../src/components/forge/sanitizeHtml";
+import { MAX_RICHTEXT_LENGTH, sanitizeHtml } from "../src/components/forge/sanitizeHtml";
 
 /**
  * The SSR sanitizer is the ONLY layer covering every write path to the public detail page, so its
@@ -44,5 +44,20 @@ describe("sanitizeHtml", () => {
     const out = sanitizeHtml('<video src="javascript:bad"></video><audio src="x"></audio>');
     expect(out).not.toContain("<video");
     expect(out).not.toContain("<audio");
+  });
+
+  it("keeps richtext up to the maximum length as typed", () => {
+    const paragraph = "<p>R&amp;D notes: Équipe d'été &amp; co</p>";
+    const html = paragraph.repeat(Math.floor(MAX_RICHTEXT_LENGTH / paragraph.length));
+    expect(sanitizeHtml(html)).toBe(html);
+  });
+
+  it("shortens longer richtext at a tag boundary", () => {
+    const paragraph = "<p>Release notes for 2.0</p>";
+    const html = paragraph.repeat(Math.ceil((MAX_RICHTEXT_LENGTH * 3) / paragraph.length));
+    const out = sanitizeHtml(html);
+    expect(out.length).toBeLessThanOrEqual(MAX_RICHTEXT_LENGTH);
+    expect(out.startsWith(paragraph)).toBe(true);
+    expect(out.endsWith(">")).toBe(true);
   });
 });
