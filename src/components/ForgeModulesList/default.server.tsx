@@ -10,6 +10,7 @@ import styles from "~/components/forge/forge.module.css";
 import filterStyles from "~/components/forge/store-filter.module.css";
 import { FORGE_STATUSES, forgeCategoryOptions } from "~/components/forge/forgeFacets";
 import { latestReleaseDates } from "~/components/forge/versions";
+import { addSubtreeCacheDependency, LIST_CACHE_PROPERTIES } from "~/components/forge/renderCache";
 import { sql } from "~/components/forge/nodeProps";
 import { SEARCH_SITE_PARAM, searchQueryParts } from "~/components/forge/searchScope";
 import FilterAutoSubmit from "~/components/forge/FilterAutoSubmit.client";
@@ -73,8 +74,8 @@ function buildWhere(basePath: string, term: string, categories: string[]): strin
  * constrained and offset/limited per page, so the facets search the WHOLE catalogue rather than
  * one page, and arbitrarily large catalogues stay reachable. State lives in the URL
  * (`src_terms`, `status`, `category`, `page`) via a plain GET form + page links, so the view is
- * shareable/SEO-friendly and seeds from the header search (`src_terms`). The fragment is rendered
- * fresh (`cache.expiration: 0`) so those parameters are always honoured.
+ * shareable/SEO-friendly and seeds from the header search (`src_terms`). The fragment is cached per
+ * value of those parameters for a bounded time, and any edit in the catalogue flushes it.
  */
 jahiaComponent(
   {
@@ -82,8 +83,8 @@ jahiaComponent(
     name: "default",
     displayName: "Modules list",
     componentType: "view",
-    // Vary by the filter/page query params: render fresh instead of serving a cached page 1.
-    properties: { "cache.expiration": "0" },
+    // One cached fragment per filter / sort / page combination of the URL.
+    properties: LIST_CACHE_PROPERTIES,
   },
   ({ startNode, nbOfModulePerPage }: ForgeModulesListProps, { currentNode, renderContext }) => {
     const { t } = useTranslation();
@@ -91,6 +92,7 @@ jahiaComponent(
     const session = currentNode.getSession();
     const request = renderContext.getRequest();
     const basePath = startNode ? startNode.getPath() : `${site.getPath()}/contents/modules-repository`;
+    addSubtreeCacheDependency(basePath, renderContext);
     const pageSize =
       nbOfModulePerPage && nbOfModulePerPage > 0 ? Number(nbOfModulePerPage) : DEFAULT_PAGE_SIZE;
 
