@@ -1,6 +1,6 @@
 import { buildNodeUrl, getChildNodes, getNodesByJCRQuery } from "@jahia/javascript-modules-library";
 import type { JCRNodeWrapper, JCRSessionWrapper } from "org.jahia.services.content";
-import { bool, releaseStamp, sql } from "./nodeProps";
+import { bool, releaseStamp, sql, str } from "./nodeProps";
 
 function parseVersion(v: string): number[] {
   return (v || "").split(/\D+/).filter(Boolean).map(Number);
@@ -74,10 +74,28 @@ export function requiredJahiaVersion(version: JCRNodeWrapper | undefined): strin
 /** Bound the catalogue-wide release-date scan so an unbounded version set can never run away. */
 const RELEASE_SCAN_CAP = 20000;
 
-/** How long a catalogue's release-date map is reused before it is scanned again. */
+/** Longest time a catalogue's release-date map is reused, also when no version changed. */
 export const RELEASE_DATES_TTL_MS = 60_000;
 
-const releaseDatesByCatalogue = new Map<string, { scannedAt: number; dates: ReadonlyMap<string, string> }>();
+const VERSION_TYPES = ["jnt:forgeModuleVersion", "jnt:forgePackageVersion"] as const;
+
+const releaseDatesByCatalogue = new Map<
+  string,
+  { scannedAt: number; latestChange: string; dates: ReadonlyMap<string, string> }
+>();
+
+/** The most recently changed published version of each type, as `id@lastModified`. */
+function latestVersionChange(session: JCRSessionWrapper, basePath: string): string {
+  const escaped = sql(basePath);
+  return VERSION_TYPES.map((type) => {
+    const [newest] = getNodesByJCRQuery(
+      session,
+      `SELECT * FROM [${type}] AS v WHERE ISDESCENDANTNODE(v, '${escaped}') AND v.[published] = true ORDER BY v.[jcr:lastModified] DESC`,
+      1,
+    );
+    return newest ? `${newest.getIdentifier()}@${str(newest, "jcr:lastModified")}` : "-";
+  }).join("|");
+}
 
 /**
  * Map of module/package identifier → ISO last-modified ("release") date of its newest published
@@ -96,10 +114,13 @@ export function latestReleaseDates(
 ): ReadonlyMap<string, string> {
   const catalogueKey = `${session.getWorkspace().getName()}:${basePath}`;
   const now = Date.now();
+  const latestChange = latestVersionChange(session, basePath);
   const reused = releaseDatesByCatalogue.get(catalogueKey);
-  if (reused && now - reused.scannedAt < RELEASE_DATES_TTL_MS) return reused.dates;
+  if (reused && reused.latestChange === latestChange && now - reused.scannedAt < RELEASE_DATES_TTL_MS) {
+    return reused.dates;
+  }
   const dates = scanLatestReleaseDates(session, basePath);
-  releaseDatesByCatalogue.set(catalogueKey, { scannedAt: now, dates });
+  releaseDatesByCatalogue.set(catalogueKey, { scannedAt: now, latestChange, dates });
   return dates;
 }
 
@@ -124,8 +145,7 @@ function scanLatestReleaseDates(session: JCRSessionWrapper, basePath: string): R
       }
     }
   };
-  scan("jnt:forgeModuleVersion");
-  scan("jnt:forgePackageVersion");
+  VERSION_TYPES.forEach(scan);
   return dates;
 }
 
