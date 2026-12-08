@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import { forgeStatusLabel } from "./forgeFacets";
+import { ReviewedMedal } from "./ReviewedMedal";
 import styles from "./forge.module.css";
 
 export interface ForgeEntryCardProps {
@@ -57,6 +58,7 @@ export function ForgeEntryCard({
           <div className={styles.badges}>
             {status && (
               <span className={clsx(styles.badge, styles.status)} data-status={status}>
+                <ReviewedMedal status={status} />
                 {forgeStatusLabel(t, status)}
               </span>
             )}

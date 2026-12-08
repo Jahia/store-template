@@ -14,6 +14,8 @@
   mean*. On a module page, the status badge shows a one-sentence definition on hover and keyboard focus,
   and links to the full definition. An existing store gets the link and the badge link once an
   administrator creates a page on that template. The definitions come from the locales (`statusGuide`).
+- **Reviewed medal.** The status badge of a Community (reviewed) module has an accent color and a medal
+  icon, on the module card and on the module page.
 
 ## 5.1.0 (2026-11-18)
 

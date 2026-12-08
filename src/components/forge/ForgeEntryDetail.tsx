@@ -26,6 +26,7 @@ import {
   forgeStatusSummary,
 } from "./forgeFacets";
 import { statusGuideAnchor, statusGuideUrl } from "./statusGuide";
+import { ReviewedMedal } from "./ReviewedMedal";
 import { buildEditorLabels } from "./editorLabels";
 import Lightbox from "./Lightbox.client";
 import ModuleEditor from "./ModuleEditor.client";
@@ -218,6 +219,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
                   data-tooltip={statusSummary || undefined}
                   aria-describedby={statusSummary ? "detail-status-summary" : undefined}
                 >
+                  <ReviewedMedal status={status} />
                   {forgeStatusLabel(t, status)}
                 </a>
               ) : (
@@ -227,6 +229,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
                   data-tooltip={statusSummary || undefined}
                   aria-describedby={statusSummary ? "detail-status-summary" : undefined}
                 >
+                  <ReviewedMedal status={status} />
                   {forgeStatusLabel(t, status)}
                 </span>
               ))}

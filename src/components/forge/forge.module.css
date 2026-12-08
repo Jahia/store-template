@@ -167,6 +167,15 @@
   color: var(--color-text-muted);
 }
 
+/* A reviewed module: an accent badge with a medal before its label. */
+.status[data-status="community-reviewed"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
 .author {
   display: inline-flex;
   align-items: center;
