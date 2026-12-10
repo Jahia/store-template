@@ -55,7 +55,8 @@
   "statusGuide": {
     "link": "What the statuses mean",
     "title": "Module statuses",
-    "intro": "Each module in the store has a status. The status tells you who builds the module, and whether Jahia supports it."
+    "intro": "Each module in the store has a status. The status tells you who builds the module, and whether Jahia supports it.",
+    "noDefinition": "This status has no definition yet."
   },
   "modulesList": {
     "empty": "No published modules yet.",
@@ -200,6 +201,7 @@
     },
     "metadata": {
       "status": "Status",
+      "statusNone": "Choose a status…",
       "category": "Category",
       "noCategories": "No categories are configured for this store yet.",
       "categoryAdd": "Add a category…",

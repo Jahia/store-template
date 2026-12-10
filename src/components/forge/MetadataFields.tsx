@@ -11,6 +11,8 @@ export interface StatusOption {
 
 export interface MetadataLabels {
   status: string;
+  /** The empty choice of a module that holds no status, so that a pick of the first status saves. */
+  statusNone: string;
   category: string;
   noCategories: string;
   /** Placeholder for the category "add" dropdown. */
@@ -60,6 +62,11 @@ export default function MetadataFields({
           value={statusValue}
           onChange={(e) => onStatusChange(e.target.value)}
         >
+          {statusValue === "" && (
+            <option value="" disabled>
+              {labels.statusNone}
+            </option>
+          )}
           {statusOptions.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}

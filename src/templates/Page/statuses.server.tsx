@@ -33,7 +33,7 @@ jahiaComponent(
                 data-status-definition={status.value}
               >
                 <dt className={styles.term}>{status.label}</dt>
-                <dd className={styles.definition}>{status.definition}</dd>
+                <dd className={styles.definition}>{status.definition || status.summary || t("statusGuide.noDefinition")}</dd>
               </div>
             ))}
           </dl>
