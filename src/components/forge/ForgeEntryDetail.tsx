@@ -5,11 +5,19 @@ import {
   Render,
   useServerContext,
 } from "@jahia/javascript-modules-library";
-import type { JCRNodeWrapper, JCRSessionWrapper } from "org.jahia.services.content";
+import type {
+  JCRNodeWrapper,
+  JCRSessionWrapper,
+} from "org.jahia.services.content";
 import { useTranslation } from "react-i18next";
 import clsx from "clsx";
 import styles from "./detail.module.css";
-import { forgeAuthor, forgeCategoryNames, forgeIconUrl, isMediaFile } from "./forgeCard";
+import {
+  forgeAuthor,
+  forgeCategoryNames,
+  forgeIconUrl,
+  isMediaFile,
+} from "./forgeCard";
 import { str, bool, strValues, jcrWorkspace } from "./nodeProps";
 import { sanitizeHtml } from "./sanitizeHtml";
 import {
@@ -20,7 +28,12 @@ import {
 } from "./versions";
 import { forgeDependencyGraph } from "./dependencies";
 import { forgeCategoryOptions } from "./forgeFacets";
-import { editorStatusOptions, forgeStatuses, shownForgeStatus } from "./forgeStatuses";
+import {
+  editorStatuses,
+  findForgeStatus,
+  forgeStatuses,
+  shownForgeStatus,
+} from "./forgeStatuses";
 import { statusGuideAnchor, statusGuideUrl } from "./statusGuide";
 import { ReviewedMedal } from "./ReviewedMedal";
 import { buildEditorLabels } from "./editorLabels";
@@ -60,18 +73,29 @@ function childPath(node: JCRNodeWrapper, name: string): string {
 }
 
 /** Provider + identifier of the module's video child, or empty strings when it has none. */
-function videoSettings(videoNode: JCRNodeWrapper | null): { provider: string; identifier: string } {
+function videoSettings(videoNode: JCRNodeWrapper | null): {
+  provider: string;
+  identifier: string;
+} {
   if (!videoNode) return { provider: "", identifier: "" };
-  return { provider: str(videoNode, "provider"), identifier: str(videoNode, "identifier") };
+  return {
+    provider: str(videoNode, "provider"),
+    identifier: str(videoNode, "identifier"),
+  };
 }
 
 /** Resolved in the rendered workspace: forge content authored on the live site lives in LIVE. */
-function createEntryActionUrl(session: JCRSessionWrapper, repoPath: string): string | null {
+function createEntryActionUrl(
+  session: JCRSessionWrapper,
+  repoPath: string,
+): string | null {
   if (!session.nodeExists(repoPath)) return null;
   return `${buildNodeUrl(session.getNode(repoPath)).replace(/\.html$/, "")}.createEntryFromJar.do`;
 }
 
-function screenshotItems(node: JCRNodeWrapper): { name: string; url: string }[] {
+function screenshotItems(
+  node: JCRNodeWrapper,
+): { name: string; url: string }[] {
   if (!node.hasNode("screenshots")) return [];
   // SVG/HTML files are never shown as screenshots (JSTORE-SEC-012).
   return getChildNodes(node.getNode("screenshots"), 20, 0, isMediaFile).map(
@@ -92,7 +116,9 @@ function screenshotItems(node: JCRNodeWrapper): { name: string; url: string }[] 
  *   2. the in-site editor also sanitizes with DOMPurify on save;
  *   3. a strict CSP is the backstop (see docs/SECURITY-CSP.md).
  */
-export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): JSX.Element {
+export function ForgeEntryDetail({
+  node,
+}: Readonly<{ node: JCRNodeWrapper }>): JSX.Element {
   const { t } = useTranslation();
   const { currentResource, renderContext } = useServerContext();
 
@@ -120,7 +146,9 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   };
 
   const statuses = forgeStatuses(node.getSession(), renderContext);
-  const EDITOR_LABELS = buildEditorLabels(t, statuses);
+  const storedStatus = str(node, "status");
+  const statusChoices = editorStatuses(statuses, storedStatus);
+  const EDITOR_LABELS = buildEditorLabels(t, statusChoices);
 
   const title = str(node, "jcr:title") || node.getName();
   // Richtext fields are sanitized server-side before they reach the DOM (covers
@@ -128,21 +156,26 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const description = sanitizeHtml(str(node, "description"));
   const license = sanitizeHtml(str(node, "license"));
   const codeRepository = str(node, "codeRepository");
-  const storedStatus = str(node, "status");
   const shown = shownForgeStatus(statuses, storedStatus);
   const status = shown.value;
   const statusLabel = shown.label;
   const statusSummary = shown.summary;
-  const statusGuide = status ? statusGuideUrl(renderContext.getSite()) : null;
+  // The guide defines only the categories, so a value that none matches gets no link.
+  const statusGuide = findForgeStatus(statuses, storedStatus)
+    ? statusGuideUrl(renderContext.getSite())
+    : null;
   const icon = forgeIconUrl(node);
   const shots = screenshotItems(node);
   const screenshotsPath = childPath(node, "screenshots");
   const videoNode = node.hasNode("video") ? node.getNode("video") : null;
-  const { provider: videoProvider, identifier: videoId } = videoSettings(videoNode);
+  const { provider: videoProvider, identifier: videoId } =
+    videoSettings(videoNode);
   const canEdit = node.hasPermission("jcr:write");
   // Owners manage drafts from this list; everyone else only ever sees released
   // versions - mirrors the module-level published gate above (line 85).
-  const versions = sortedVersionNodes(node).filter((v) => canEdit || bool(v, "published"));
+  const versions = sortedVersionNodes(node).filter(
+    (v) => canEdit || bool(v, "published"),
+  );
   const language = currentResource.getLocale().getLanguage();
   const published = bool(node, "published");
   const workspace = jcrWorkspace(node);
@@ -153,14 +186,19 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   // and appends the version. Null for non-owners or if the repo is unavailable.
   const repoPath = `${renderContext.getSite().getPath()}/contents/modules-repository`;
   const session = node.getSession();
-  const uploadActionUrl = canEdit ? createEntryActionUrl(session, repoPath) : null;
+  const uploadActionUrl = canEdit
+    ? createEntryActionUrl(session, repoPath)
+    : null;
 
   // Metadata (editable by owners; shown to everyone in the Information panel).
   // Resolve the editor's category choices from the SAME source as the storefront
-  // facet rail + the admin UI: the per-site OSGi forge config's root category
+  // facet rail + the admin UI, without the module statuses: the per-site OSGi forge config's root category
   // (not the legacy JCR `rootCategory` property, which the settings migration left
   // unset — that mismatch is why the editor showed "no categories configured").
-  const categoryOptions = forgeCategoryOptions(renderContext.getSite().getSiteKey(), session);
+  const categoryOptions = forgeCategoryOptions(
+    renderContext.getSite().getSiteKey(),
+    session,
+  );
   const categoryValue = strValues(node, "j:defaultCategory");
   const categoryNames = forgeCategoryNames(node);
   const tags = strValues(node, "j:tagList");
@@ -173,8 +211,12 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const released = latestReleaseDate(versions);
   const requiresJahia = requiredJahiaVersion(versions[0]);
   // Prominent download for the newest version (mirrors store.jahia.com's title CTA).
-  const latestVersionNumber = versions[0] ? str(versions[0], "versionNumber") : "";
-  const latestDownloadUrl = versions[0] ? versionDownloadUrl(versions[0]) : null;
+  const latestVersionNumber = versions[0]
+    ? str(versions[0], "versionNumber")
+    : "";
+  const latestDownloadUrl = versions[0]
+    ? versionDownloadUrl(versions[0])
+    : null;
   // Two queries at most, none for a package; versions[0] is already in hand.
   const { dependencies, dependants } = forgeDependencyGraph(node, versions[0]);
 
@@ -186,7 +228,9 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const hasLicense = Boolean(license);
   // Versions are no longer a tab — they open in a popup (VersionsDialog) from the header.
   const tabs: TabDef[] = [
-    ...(hasOverview ? [{ id: "overview", label: t("detail.tabs.overview") }] : []),
+    ...(hasOverview
+      ? [{ id: "overview", label: t("detail.tabs.overview") }]
+      : []),
     ...(hasInstall ? [{ id: "install", label: t("detail.tabs.install") }] : []),
     ...(hasLicense ? [{ id: "license", label: t("detail.tabs.license") }] : []),
   ];
@@ -211,11 +255,17 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
             {status &&
               (statusGuide ? (
                 <a
-                  className={clsx(styles.badge, styles.status, styles.statusLink)}
+                  className={clsx(
+                    styles.badge,
+                    styles.status,
+                    styles.statusLink,
+                  )}
                   href={`${statusGuide}#${statusGuideAnchor(status)}`}
                   data-status={status}
                   data-tooltip={statusSummary || undefined}
-                  aria-describedby={statusSummary ? "detail-status-summary" : undefined}
+                  aria-describedby={
+                    statusSummary ? "detail-status-summary" : undefined
+                  }
                 >
                   <ReviewedMedal status={status} />
                   {statusLabel}
@@ -225,7 +275,9 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
                   className={clsx(styles.badge, styles.status)}
                   data-status={status}
                   data-tooltip={statusSummary || undefined}
-                  aria-describedby={statusSummary ? "detail-status-summary" : undefined}
+                  aria-describedby={
+                    statusSummary ? "detail-status-summary" : undefined
+                  }
                   tabIndex={statusSummary ? 0 : undefined}
                 >
                   <ReviewedMedal status={status} />
@@ -243,7 +295,11 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
         {/* Top-right corner: the latest-version download CTA + the "Versions" popup trigger. */}
         <div className={styles.headActions}>
           {latestDownloadUrl && (
-            <a className={styles.headDownload} href={latestDownloadUrl} data-latest-download="">
+            <a
+              className={styles.headDownload}
+              href={latestDownloadUrl}
+              data-latest-download=""
+            >
               {latestVersionNumber
                 ? t("detail.downloadVersion", { version: latestVersionNumber })
                 : t("detail.download")}
@@ -252,7 +308,11 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
           {versions.length > 0 && (
             <Island
               component={VersionsDialog}
-              props={{ buttonLabel: t("detail.versions.open", { count: versions.length }) }}
+              props={{
+                buttonLabel: t("detail.versions.open", {
+                  count: versions.length,
+                }),
+              }}
             />
           )}
         </div>
@@ -262,7 +322,13 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
         <div className={styles.ownerBar} data-owner-bar="">
           <Island
             component={PublishToggle}
-            props={{ path: node.getPath(), published, workspace, scope: "module", labels: PUBLISH_LABELS }}
+            props={{
+              path: node.getPath(),
+              published,
+              workspace,
+              scope: "module",
+              labels: PUBLISH_LABELS,
+            }}
           />
           <Island
             component={ModuleEditor}
@@ -282,7 +348,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
                 codeRepository,
               },
               status,
-              statusOptions: editorStatusOptions(statuses, status),
+              statusOptions: statusChoices.map((s) => s.value),
               authorDisplay: str(node, "authorNameDisplayedAs") || "username",
               authorDisplayOptions: AUTHOR_DISPLAY_OPTIONS,
               categoryOptions,
@@ -315,71 +381,106 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
 
         <div className={styles.main}>
           {tabs.length > 0 && (
-            <Island component={DetailTabs} props={{ tabs, ariaLabel: t("detail.tabs.ariaLabel") }} />
+            <Island
+              component={DetailTabs}
+              props={{ tabs, ariaLabel: t("detail.tabs.ariaLabel") }}
+            />
           )}
 
-      {hasOverview && (
-        <div {...panelProps("overview", defaultTab)} className={styles.panel}>
-          {description && (
-            <div className={styles.richtext} dangerouslySetInnerHTML={{ __html: description }} />
-          )}
-          {videoNode && (
-            <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>{t("detail.sections.video")}</h2>
-              <Render node={videoNode} view="default" readOnly />
-            </section>
-          )}
-          {shots.length > 0 && (
-            <section className={styles.section}>
-              <div className={styles.sectionHead}>
-                <h2 className={styles.sectionTitle}>{t("detail.sections.screenshots")}</h2>
-                {/* Screenshots are display-only here; owners jump to the editor's Media tab to
+          {hasOverview && (
+            <div
+              {...panelProps("overview", defaultTab)}
+              className={styles.panel}
+            >
+              {description && (
+                <div
+                  className={styles.richtext}
+                  dangerouslySetInnerHTML={{ __html: description }}
+                />
+              )}
+              {videoNode && (
+                <section className={styles.section}>
+                  <h2 className={styles.sectionTitle}>
+                    {t("detail.sections.video")}
+                  </h2>
+                  <Render node={videoNode} view="default" readOnly />
+                </section>
+              )}
+              {shots.length > 0 && (
+                <section className={styles.section}>
+                  <div className={styles.sectionHead}>
+                    <h2 className={styles.sectionTitle}>
+                      {t("detail.sections.screenshots")}
+                    </h2>
+                    {/* Screenshots are display-only here; owners jump to the editor's Media tab to
                     manage them (the shortcut island signals the ModuleEditor island to open). */}
-                {canEdit && (
-                  <Island component={EditMediaShortcut} props={{ label: t("detail.editScreenshots") }} />
-                )}
-              </div>
-              <Island
-                component={Lightbox}
-                props={{
-                  images: shots.map((s) => s.url),
-                  labels: {
-                    open: t("lightbox.open"),
-                    title: t("lightbox.title"),
-                    image: t("lightbox.image"),
-                    close: t("lightbox.close"),
-                    previous: t("lightbox.previous"),
-                    next: t("lightbox.next"),
-                  },
-                }}
+                    {canEdit && (
+                      <Island
+                        component={EditMediaShortcut}
+                        props={{ label: t("detail.editScreenshots") }}
+                      />
+                    )}
+                  </div>
+                  <Island
+                    component={Lightbox}
+                    props={{
+                      images: shots.map((s) => s.url),
+                      labels: {
+                        open: t("lightbox.open"),
+                        title: t("lightbox.title"),
+                        image: t("lightbox.image"),
+                        close: t("lightbox.close"),
+                        previous: t("lightbox.previous"),
+                        next: t("lightbox.next"),
+                      },
+                    }}
+                  />
+                </section>
+              )}
+            </div>
+          )}
+
+          {hasInstall && (
+            <div
+              {...panelProps("install", defaultTab)}
+              className={styles.panel}
+            >
+              {howToInstall && (
+                <section className={styles.section}>
+                  <h2 className={styles.sectionTitle}>
+                    {t("detail.sections.howToInstall")}
+                  </h2>
+                  <div
+                    className={styles.richtext}
+                    dangerouslySetInnerHTML={{ __html: howToInstall }}
+                  />
+                </section>
+              )}
+              {faq && (
+                <section className={styles.section}>
+                  <h2 className={styles.sectionTitle}>
+                    {t("detail.sections.faq")}
+                  </h2>
+                  <div
+                    className={styles.richtext}
+                    dangerouslySetInnerHTML={{ __html: faq }}
+                  />
+                </section>
+              )}
+            </div>
+          )}
+
+          {hasLicense && (
+            <div
+              {...panelProps("license", defaultTab)}
+              className={styles.panel}
+            >
+              <div
+                className={styles.richtext}
+                dangerouslySetInnerHTML={{ __html: license }}
               />
-            </section>
+            </div>
           )}
-        </div>
-      )}
-
-      {hasInstall && (
-        <div {...panelProps("install", defaultTab)} className={styles.panel}>
-          {howToInstall && (
-            <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>{t("detail.sections.howToInstall")}</h2>
-              <div className={styles.richtext} dangerouslySetInnerHTML={{ __html: howToInstall }} />
-            </section>
-          )}
-          {faq && (
-            <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>{t("detail.sections.faq")}</h2>
-              <div className={styles.richtext} dangerouslySetInnerHTML={{ __html: faq }} />
-            </section>
-          )}
-        </div>
-      )}
-
-      {hasLicense && (
-        <div {...panelProps("license", defaultTab)} className={styles.panel}>
-          <div className={styles.richtext} dangerouslySetInnerHTML={{ __html: license }} />
-        </div>
-      )}
 
           {/* Dependencies, like Versions above, are intentionally not a tab: this section is a
               sibling of the tab panels so it stays visible under every tab, not scoped to one.
@@ -392,7 +493,10 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
               the pre-5.0 page, which always showed both columns. Intentional; do not "fix" by
               rendering unconditionally. */}
           {(dependencies.length > 0 || dependants.length > 0) && (
-            <DependencyLists dependencies={dependencies} dependants={dependants} />
+            <DependencyLists
+              dependencies={dependencies}
+              dependants={dependants}
+            />
           )}
         </div>
       </div>

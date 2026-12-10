@@ -229,5 +229,6 @@ regress them. Verified against an axe-core / EqualWeb audit.
 - Components PascalCase; hooks `use*`; client islands end in `.client.tsx`;
   server views in `*.server.tsx`.
 - Keep files focused (< ~400 lines). Immutable updates. Handle errors explicitly
-  (no swallowed catches; no `console.*` in production code).
+  (no swallowed catches; no `console.*` in production code, except a `console.warn` in a
+  server view that logs a read failure before it falls back to a default).
 - **Do not break the `moduleList.json` contract** consumed by `jahia-store`.

@@ -1,6 +1,10 @@
 import { getChildNodes } from "@jahia/javascript-modules-library";
-import type { JCRSessionWrapper } from "org.jahia.services.content";
+import type {
+  JCRNodeWrapper,
+  JCRSessionWrapper,
+} from "org.jahia.services.content";
 import { forgeRootCategoryUuid } from "./forgeBranding";
+import { FORGE_STATUS_ROOT } from "./forgeStatuses";
 
 export interface ForgeCategoryOption {
   uuid: string;
@@ -8,8 +12,8 @@ export interface ForgeCategoryOption {
 }
 
 /**
- * The site's root-category children — the category facet options for the storefront
- * filter rail. Returns [] when no root category is configured or it is unreadable.
+ * The site's root-category children, except the module statuses — the category facet options
+ * for the storefront filter rail. Returns [] when no root category is configured or it is unreadable.
  * Sorted alphabetically by (locale-aware) display name so the facet is easy to scan;
  * `localeCompare` also satisfies the sort-with-comparator rule (S2871).
  */
@@ -22,7 +26,10 @@ export function forgeCategoryOptions(
   const options: ForgeCategoryOption[] = [];
   try {
     const root = session.getNodeByIdentifier(rootUuid);
-    for (const c of getChildNodes(root, 200, 0, (n) => n.isNodeType("jnt:category"))) {
+    // The module statuses are categories too, and no store manages them.
+    const isCategory = (n: JCRNodeWrapper) =>
+      n.isNodeType("jnt:category") && n.getPath() !== FORGE_STATUS_ROOT;
+    for (const c of getChildNodes(root, 200, 0, isCategory)) {
       options.push({ uuid: c.getIdentifier(), name: c.getDisplayableName() });
     }
   } catch {

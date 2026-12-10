@@ -173,7 +173,7 @@
   align-items: center;
   gap: 0.25rem;
   background: var(--color-accent-soft);
-  color: var(--color-accent);
+  color: #0c3f87; /* AAA on the soft-blue chip */
 }
 
 .author {
