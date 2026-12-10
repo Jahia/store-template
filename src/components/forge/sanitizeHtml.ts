@@ -51,11 +51,22 @@ const filter = new FilterXSS({
   stripIgnoreTagBody: ["script", "style"],
 });
 
+/** Longest richtext rendered, in characters (256 KiB of text). */
+export const MAX_RICHTEXT_LENGTH = 256 * 1024;
+
+/** The text up to MAX_RICHTEXT_LENGTH, ending on a tag boundary when there is one. */
+function boundedLength(html: string): string {
+  if (html.length <= MAX_RICHTEXT_LENGTH) return html;
+  const lastTagEnd = html.lastIndexOf(">", MAX_RICHTEXT_LENGTH - 1);
+  return html.slice(0, lastTagEnd > 0 ? lastTagEnd + 1 : MAX_RICHTEXT_LENGTH);
+}
+
 /**
  * Sanitize a richtext HTML string for safe rendering. Returns "" for empty input
  * so callers can keep using truthiness checks before rendering the block.
+ * Text longer than MAX_RICHTEXT_LENGTH is shortened before it is sanitized.
  */
 export function sanitizeHtml(html: string | null | undefined): string {
   if (!html) return "";
-  return filter.process(html);
+  return filter.process(boundedLength(html));
 }

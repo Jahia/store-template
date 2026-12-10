@@ -12,7 +12,9 @@ import { forgeCategoryOptions } from "~/components/forge/forgeFacets";
 import { forgeStatuses } from "~/components/forge/forgeStatuses";
 import { statusGuideUrl } from "~/components/forge/statusGuide";
 import { latestReleaseDates } from "~/components/forge/versions";
+import { addSubtreeCacheDependency, LIST_CACHE_PROPERTIES } from "~/components/forge/renderCache";
 import { sql } from "~/components/forge/nodeProps";
+import { SEARCH_SITE_PARAM, searchQueryParts } from "~/components/forge/searchScope";
 import FilterAutoSubmit from "~/components/forge/FilterAutoSubmit.client";
 
 interface ForgeModulesListProps {
@@ -74,8 +76,8 @@ function buildWhere(basePath: string, term: string, categories: string[]): strin
  * constrained and offset/limited per page, so the facets search the WHOLE catalogue rather than
  * one page, and arbitrarily large catalogues stay reachable. State lives in the URL
  * (`src_terms`, `status`, `category`, `page`) via a plain GET form + page links, so the view is
- * shareable/SEO-friendly and seeds from the header search (`src_terms`). The fragment is rendered
- * fresh (`cache.expiration: 0`) so those parameters are always honoured.
+ * shareable/SEO-friendly and seeds from the header search (`src_terms`). The fragment is cached per
+ * value of those parameters for a bounded time, and any edit in the catalogue flushes it.
  */
 jahiaComponent(
   {
@@ -83,8 +85,8 @@ jahiaComponent(
     name: "default",
     displayName: "Modules list",
     componentType: "view",
-    // Vary by the filter/page query params: render fresh instead of serving a cached page 1.
-    properties: { "cache.expiration": "0" },
+    // One cached fragment per filter / sort / page combination of the URL.
+    properties: LIST_CACHE_PROPERTIES,
   },
   ({ startNode, nbOfModulePerPage }: ForgeModulesListProps, { currentNode, renderContext }) => {
     const { t } = useTranslation();
@@ -93,6 +95,7 @@ jahiaComponent(
     const statusOptions = forgeStatuses(session, renderContext);
     const request = renderContext.getRequest();
     const basePath = startNode ? startNode.getPath() : `${site.getPath()}/contents/modules-repository`;
+    addSubtreeCacheDependency(basePath, renderContext);
     const pageSize =
       nbOfModulePerPage && nbOfModulePerPage > 0 ? Number(nbOfModulePerPage) : DEFAULT_PAGE_SIZE;
 
@@ -164,7 +167,7 @@ jahiaComponent(
     // rather than with URLSearchParams, which is not available in the GraalJS SSR runtime. ----
     const pageHref = (n: number): string => {
       const parts: string[] = [];
-      if (term) parts.push(`src_terms=${encodeURIComponent(term)}`);
+      parts.push(...searchQueryParts(term, site.getSiteKey()));
       for (const s of statuses) parts.push(`status=${encodeURIComponent(s)}`);
       for (const c of categories) parts.push(`category=${encodeURIComponent(c)}`);
       if (sort === "name") parts.push(`sort=name`);
@@ -191,6 +194,8 @@ jahiaComponent(
             {/* Text search lives in the header's global search — carry the active term so toggling
                 a facet keeps it (a GET form only submits its own fields). */}
             {term && <input type="hidden" name="src_terms" value={term} />}
+            {/* With the keyword, its site scope: see searchScope.ts. */}
+            {term && <input type="hidden" name={SEARCH_SITE_PARAM} value={site.getSiteKey()} />}
             {/* Sort order. In the same GET form, so it auto-applies on change (FilterAutoSubmit)
                 and is carried alongside the facets; the chosen value persists via the URL. */}
             <div className={filterStyles.sortRow}>

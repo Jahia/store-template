@@ -13,6 +13,7 @@ import styles from "./Header.module.css";
 import AdvancedSearchSync from "./AdvancedSearchSync.client";
 import Login from "./Login.client";
 import MobileNav from "./MobileNav.client";
+import { SEARCH_SITE_PARAM } from "~/components/forge/searchScope";
 import NavProgress from "./NavProgress.client";
 
 /**
@@ -144,7 +145,8 @@ export function Header(): JSX.Element {
   // server-side. Status/Category faceting lives in that page's left filter rail, not here.
   const searchUrl = homeUrl;
   const request = renderContext.getRequest();
-  const searchTerm = (request.getParameter("src_terms") || "").trim();
+  // Detail pages are cached without the search parameter: their search box starts empty.
+  const searchTerm = isForgeEntry ? "" : (request.getParameter("src_terms") || "").trim();
 
   // SUPPORT-687 — store.jahia.com is locked down at HAProxy so the public internet gets
   // anonymous, read-only use only; /cms/login is restricted to Jahia's VPN. Every
@@ -223,6 +225,8 @@ export function Header(): JSX.Element {
               aria-label={t("chrome.search.label")}
             />
           </div>
+          {/* The search's site scope: see searchScope.ts. */}
+          <input type="hidden" name={SEARCH_SITE_PARAM} value={site.getSiteKey()} />
           {/* The header is cached chrome (it doesn't vary by query string), so its
               server-rendered search value can drift from the live URL. This island reflects
               ?src_terms back into the input on load, carries the active query onto the
@@ -335,6 +339,7 @@ export function Header(): JSX.Element {
           props={{
             links: navLinks,
             searchAction: searchUrl,
+            searchSite: site.getSiteKey(),
             labels: {
               open: t("chrome.menu.open"),
               close: t("chrome.menu.close"),

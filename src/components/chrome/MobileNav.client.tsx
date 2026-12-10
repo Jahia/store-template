@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./mobile-nav.module.css";
+import { SEARCH_SITE_PARAM } from "~/components/forge/searchScope";
 
 interface NavLink {
   /** Stable key + href for the page link. */
@@ -24,6 +25,8 @@ interface MobileNavProps {
   links: NavLink[];
   /** GET action URL for the search form (the storefront home). */
   searchAction: string;
+  /** Site key sent with the search as its scope (see searchScope.ts). */
+  searchSite: string;
   labels: MobileNavLabels;
 }
 
@@ -38,7 +41,7 @@ interface MobileNavProps {
  * closes the panel and returns focus to the button; opening moves focus to the
  * first interactive element so keyboard users land inside the panel.
  */
-export default function MobileNav({ links, searchAction, labels }: Readonly<MobileNavProps>) {
+export default function MobileNav({ links, searchAction, searchSite, labels }: Readonly<MobileNavProps>) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -114,6 +117,8 @@ export default function MobileNav({ links, searchAction, labels }: Readonly<Mobi
             placeholder={labels.searchPlaceholder}
             aria-label={labels.searchLabel}
           />
+          {/* The search's site scope: see searchScope.ts. */}
+          <input type="hidden" name={SEARCH_SITE_PARAM} value={searchSite} />
         </form>
       </div>
     </div>
