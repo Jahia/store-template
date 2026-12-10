@@ -7,7 +7,7 @@ export const STATUS_GUIDE_TEMPLATE = "statuses";
 
 /** The id of the section of the status guide that defines one status. */
 export function statusGuideAnchor(status: string): string {
-  return `status-${status.toLowerCase()}`;
+  return `status-${status}`;
 }
 
 /**

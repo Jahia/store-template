@@ -136,6 +136,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const statusSummary = shown.summary;
   // The guide defines only the categories, so a value that none matches gets no link.
   const statusGuide = findForgeStatus(statuses, storedStatus) ? statusGuideUrl(renderContext.getSite()) : null;
+  const StatusBadge = statusGuide ? "a" : "span";
   const icon = forgeIconUrl(node);
   const shots = screenshotItems(node);
   const screenshotsPath = childPath(node, "screenshots");
@@ -208,30 +209,19 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
         <div className={styles.headMain}>
           <h1 className={styles.title}>{title}</h1>
           <div className={styles.badges}>
-            {status &&
-              (statusGuide ? (
-                <a
-                  className={clsx(styles.badge, styles.status, styles.statusLink)}
-                  href={`${statusGuide}#${statusGuideAnchor(status)}`}
-                  data-status={status}
-                  data-tooltip={statusSummary || undefined}
-                  aria-describedby={statusSummary ? "detail-status-summary" : undefined}
-                >
-                  <ReviewedMedal status={status} />
-                  {statusLabel}
-                </a>
-              ) : (
-                <span
-                  className={clsx(styles.badge, styles.status)}
-                  data-status={status}
-                  data-tooltip={statusSummary || undefined}
-                  aria-describedby={statusSummary ? "detail-status-summary" : undefined}
-                  tabIndex={statusSummary ? 0 : undefined}
-                >
-                  <ReviewedMedal status={status} />
-                  {statusLabel}
-                </span>
-              ))}
+            {status && (
+              <StatusBadge
+                className={clsx(styles.badge, styles.status, statusGuide && styles.statusLink)}
+                href={statusGuide ? `${statusGuide}#${statusGuideAnchor(status)}` : undefined}
+                data-status={status}
+                data-tooltip={statusSummary || undefined}
+                aria-describedby={statusSummary ? "detail-status-summary" : undefined}
+                tabIndex={!statusGuide && statusSummary ? 0 : undefined}
+              >
+                <ReviewedMedal status={status} />
+                {statusLabel}
+              </StatusBadge>
+            )}
             {/* The tooltip text, as the accessible description of the badge. */}
             {statusSummary && (
               <span id="detail-status-summary" hidden>

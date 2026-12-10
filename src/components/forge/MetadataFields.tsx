@@ -59,7 +59,7 @@ export default function MetadataFields({
         >
           {statusOptions.map((option) => (
             <option key={option} value={option}>
-              {labels.statusOptions[option] ?? option}
+              {labels.statusOptions[option]}
             </option>
           ))}
         </select>

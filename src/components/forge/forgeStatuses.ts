@@ -59,5 +59,6 @@ export function shownForgeStatus(statuses: readonly ForgeStatus[], value: string
 }
 
 export function editorStatuses(statuses: readonly ForgeStatus[], stored: string): readonly ForgeStatus[] {
-  return !stored || findForgeStatus(statuses, stored) ? statuses : [...statuses, shownForgeStatus(statuses, stored)];
+  if (!stored || findForgeStatus(statuses, stored)) return statuses;
+  return [...statuses, shownForgeStatus(statuses, stored)];
 }

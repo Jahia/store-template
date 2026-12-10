@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@jahia/javascript-modules-library", () => ({
   getChildNodes: (node: { children: unknown[] }, limit: number, offset: number, filter: (n: unknown) => boolean) =>
     node.children.filter(filter).slice(offset, offset + limit),
-  server: { osgi: { getService: () => null }, render: { addCacheDependency: () => undefined } },
 }));
 vi.mock("../src/components/forge/forgeBranding", () => ({ forgeRootCategoryUuid: () => "root-uuid" }));
 

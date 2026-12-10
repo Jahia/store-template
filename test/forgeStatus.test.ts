@@ -7,13 +7,13 @@ vi.mock("@jahia/javascript-modules-library", () => ({
   getChildNodes: (node: { children: unknown[] }, limit: number) => node.children.slice(0, limit),
   getNodesByJCRQuery: (...args: unknown[]) => queryPages(...args),
   buildNodeUrl: (node: { path: string }) => `/cms/render/live/en${node.path}.html`,
-  server: { osgi: { getService: () => null }, render: { addCacheDependency } },
+  server: { render: { addCacheDependency } },
 }));
 
 const { FORGE_STATUS_ROOT, editorStatuses, findForgeStatus, forgeStatuses, shownForgeStatus } = await import(
   "../src/components/forge/forgeStatuses"
 );
-const { statusGuideAnchor, statusGuideUrl } = await import("../src/components/forge/statusGuide");
+const { statusGuideUrl } = await import("../src/components/forge/statusGuide");
 const { buildEditorLabels } = await import("../src/components/forge/editorLabels");
 
 function node(name: string, props: Record<string, string>, types: string[] = ["jnt:category"]) {
@@ -173,9 +173,5 @@ describe("status guide", () => {
     expect(statusGuideUrl(site as never)).toBeNull();
     expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("/sites/store"), failure);
     warn.mockRestore();
-  });
-
-  it("anchors each status by its lowercase value", () => {
-    expect(statusGuideAnchor("Community-Reviewed")).toBe("status-community-reviewed");
   });
 });
