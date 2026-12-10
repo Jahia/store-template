@@ -4,7 +4,7 @@ import styles from "./editor.module.css";
 import { gqlRequest } from "~/lib/graphql";
 import CKEditorField from "./CKEditorField";
 import IconUpload, { type IconLabels } from "./IconUpload";
-import MetadataFields, { type CategoryOption, type MetadataLabels } from "./MetadataFields";
+import MetadataFields, { type CategoryOption, type MetadataLabels, type StatusOption } from "./MetadataFields";
 import ScreenshotManager, { type ScreenshotLabels } from "./ScreenshotManager.client";
 import VideoManager, { type VideoLabels } from "./VideoManager.client";
 import { EDIT_MEDIA_EVENT } from "./editMediaEvent";
@@ -79,7 +79,7 @@ interface ModuleEditorProps {
   values: EditableValues;
   /** Current status + the choicelist of allowed values. */
   status: string;
-  statusOptions: string[];
+  statusOptions: StatusOption[];
   /** Current author-display mode + the choicelist of allowed values (authorNameDisplayedAs). */
   authorDisplay: string;
   authorDisplayOptions: string[];

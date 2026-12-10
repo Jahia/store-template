@@ -4,10 +4,13 @@ import CategorySelect, { type CategoryOption } from "./CategorySelect";
 
 export type { CategoryOption } from "./CategorySelect";
 
+export interface StatusOption {
+  value: string;
+  label: string;
+}
+
 export interface MetadataLabels {
   status: string;
-  /** The label of each status choice, keyed by its stored value. */
-  statusOptions: Record<string, string>;
   category: string;
   noCategories: string;
   /** Placeholder for the category "add" dropdown. */
@@ -20,7 +23,7 @@ export interface MetadataLabels {
 
 interface MetadataFieldsProps {
   statusValue: string;
-  statusOptions: string[];
+  statusOptions: StatusOption[];
   onStatusChange: (value: string) => void;
   categoryOptions: CategoryOption[];
   selectedCategories: string[];
@@ -58,8 +61,8 @@ export default function MetadataFields({
           onChange={(e) => onStatusChange(e.target.value)}
         >
           {statusOptions.map((option) => (
-            <option key={option} value={option}>
-              {labels.statusOptions[option]}
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </select>

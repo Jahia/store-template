@@ -23,8 +23,9 @@
   that varies by **identity** rather than by permission leaks from one logged-in
   user to the next - and everything in `Layout` (all the `Header`/`Footer` chrome)
   is on that path on every page. Declare `properties: { "cache.perUser": "true" }`
-  on any template/view whose output varies per user; `Page/default.server.tsx` and
-  `ForgeMyModulesList/default.server.tsx` are the two worked examples. This is
+  on any template/view whose output varies per user; `Page/default.server.tsx`,
+  `Page/statuses.server.tsx` and `ForgeMyModulesList/default.server.tsx` are the
+  three worked examples. This is
   SEC-375 / GHSA-g6wp-ghxm-mx76 - see AGENTS.md constraint 6 for the full rule and
   the trap in verifying a fix.
 - **Preserve E2E selectors** when refactoring markup. The canonical list lives

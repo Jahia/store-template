@@ -14,7 +14,6 @@ const { FORGE_STATUS_ROOT, editorStatuses, findForgeStatus, forgeStatuses, shown
   "../src/components/forge/forgeStatuses"
 );
 const { statusGuideUrl } = await import("../src/components/forge/statusGuide");
-const { buildEditorLabels } = await import("../src/components/forge/editorLabels");
 
 function node(name: string, props: Record<string, string>, types: string[] = ["jnt:category"]) {
   return {
@@ -140,11 +139,11 @@ describe("the module editor", () => {
   const values = (stored: string) => editorStatuses(statuses, stored).map((s) => s.value);
 
   it("labels each status choice with the title of its category, and a stored value as the badge shows it", () => {
-    expect(buildEditorLabels((key) => key, editorStatuses(statuses, "prereleased")).metadata.statusOptions).toEqual({
-      supported: "Supported",
-      "community-reviewed": "Community (reviewed)",
-      prereleased: "Prereleased",
-    });
+    expect(editorStatuses(statuses, "prereleased").map((s) => s.label)).toEqual([
+      "Supported",
+      "Community (reviewed)",
+      "Prereleased",
+    ]);
   });
 
   it("offers each status, then a stored value that no category matches", () => {

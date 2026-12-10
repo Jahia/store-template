@@ -123,7 +123,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const statuses = forgeStatuses(node.getSession(), renderContext);
   const storedStatus = str(node, "status");
   const statusChoices = editorStatuses(statuses, storedStatus);
-  const EDITOR_LABELS = buildEditorLabels(t, statusChoices);
+  const EDITOR_LABELS = buildEditorLabels(t);
 
   const title = str(node, "jcr:title") || node.getName();
   // Richtext fields are sanitized server-side before they reach the DOM (covers
@@ -272,7 +272,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
                 codeRepository,
               },
               status: status ?? "",
-              statusOptions: statusChoices.map((s) => s.value),
+              statusOptions: statusChoices.map((s) => ({ value: s.value, label: s.label })),
               authorDisplay: str(node, "authorNameDisplayedAs") || "username",
               authorDisplayOptions: AUTHOR_DISPLAY_OPTIONS,
               categoryOptions,
