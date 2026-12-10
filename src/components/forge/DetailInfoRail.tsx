@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next";
-import { forgeStatusLabel } from "./forgeFacets";
 import styles from "./detail.module.css";
 
 /** Only http(s) URLs are safe to render as a link href (blocks stored javascript:/data: URLs). */
@@ -10,7 +9,8 @@ function isHttpUrl(url: string): boolean {
 interface DetailInfoRailProps {
   moduleId: string;
   groupId: string;
-  status: string;
+  /** The label of the module status, or "" to omit the row. */
+  statusLabel: string;
   categoryNames: string[];
   author: string;
   authorURL: string;
@@ -30,7 +30,7 @@ interface DetailInfoRailProps {
 export function DetailInfoRail({
   moduleId,
   groupId,
-  status,
+  statusLabel,
   categoryNames,
   author,
   authorURL,
@@ -52,10 +52,10 @@ export function DetailInfoRail({
             <dd>{groupId}</dd>
           </>
         )}
-        {status && (
+        {statusLabel && (
           <>
             <dt>{t("detail.meta.status")}</dt>
-            <dd>{forgeStatusLabel(t, status)}</dd>
+            <dd>{statusLabel}</dd>
           </>
         )}
         {categoryNames.length > 0 && (

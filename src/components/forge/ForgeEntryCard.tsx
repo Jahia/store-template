@@ -1,6 +1,4 @@
 import clsx from "clsx";
-import { useTranslation } from "react-i18next";
-import { forgeStatusLabel } from "./forgeFacets";
 import { ReviewedMedal } from "./ReviewedMedal";
 import styles from "./forge.module.css";
 
@@ -10,6 +8,8 @@ export interface ForgeEntryCardProps {
   iconUrl: string | null;
   detailUrl: string;
   status?: string;
+  /** The label of the status, from its category. */
+  statusLabel?: string;
   /** Developer/author shown on the card foot. */
   author?: string;
   /** Category display names - drives the storefront's category facet filter. */
@@ -28,10 +28,10 @@ export function ForgeEntryCard({
   iconUrl,
   detailUrl,
   status,
+  statusLabel,
   author,
   categories = [],
 }: Readonly<ForgeEntryCardProps>): JSX.Element {
-  const { t } = useTranslation();
   return (
     <a
       className={styles.card}
@@ -59,7 +59,7 @@ export function ForgeEntryCard({
             {status && (
               <span className={clsx(styles.badge, styles.status)} data-status={status}>
                 <ReviewedMedal status={status} />
-                {forgeStatusLabel(t, status)}
+                {statusLabel || status}
               </span>
             )}
           </div>

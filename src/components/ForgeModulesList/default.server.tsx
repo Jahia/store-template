@@ -8,7 +8,8 @@ import { useTranslation } from "react-i18next";
 import type { JCRNodeWrapper } from "org.jahia.services.content";
 import styles from "~/components/forge/forge.module.css";
 import filterStyles from "~/components/forge/store-filter.module.css";
-import { FORGE_STATUSES, forgeCategoryOptions, forgeStatusLabel } from "~/components/forge/forgeFacets";
+import { forgeCategoryOptions } from "~/components/forge/forgeFacets";
+import { forgeStatuses } from "~/components/forge/forgeStatuses";
 import { statusGuideUrl } from "~/components/forge/statusGuide";
 import { latestReleaseDates } from "~/components/forge/versions";
 import { sql } from "~/components/forge/nodeProps";
@@ -89,6 +90,8 @@ jahiaComponent(
     const { t } = useTranslation();
     const site = renderContext.getSite();
     const session = currentNode.getSession();
+    // The status facet options: the module status categories.
+    const statusOptions = forgeStatuses(session, renderContext);
     const request = renderContext.getRequest();
     const basePath = startNode ? startNode.getPath() : `${site.getPath()}/contents/modules-repository`;
     const pageSize =
@@ -97,7 +100,7 @@ jahiaComponent(
     // ---- current filter state (from the URL) ----
     const term = (request.getParameter("src_terms") || "").trim();
     const statuses = multiParam(request.getParameterValues("status")).filter((s) =>
-      FORGE_STATUSES.includes(s),
+      statusOptions.some((o) => o.value === s),
     );
     const selectedCategories = multiParam(request.getParameterValues("category"));
     // Sort order: "recent" (newest release first — the default) or "name" (title A–Z). Anything
@@ -209,13 +212,18 @@ jahiaComponent(
             </div>
             <fieldset className={filterStyles.facets}>
               <legend className={filterStyles.legend}>{labels.status}</legend>
-              {/* Alphabetical so the facet is easy to scan (the constant keeps lifecycle order). */}
-              {[...FORGE_STATUSES]
-                .sort((a, b) => a.localeCompare(b))
+              {/* Alphabetical so the facet is easy to scan, as the category facet. */}
+              {[...statusOptions]
+                .sort((a, b) => a.label.localeCompare(b.label))
                 .map((s) => (
-                  <label key={s} className={filterStyles.facet}>
-                    <input type="checkbox" name="status" value={s} defaultChecked={statuses.includes(s)} />
-                    <span>{forgeStatusLabel(t, s)}</span>
+                  <label key={s.value} className={filterStyles.facet}>
+                    <input
+                      type="checkbox"
+                      name="status"
+                      value={s.value}
+                      defaultChecked={statuses.includes(s.value)}
+                    />
+                    <span>{s.label}</span>
                   </label>
                 ))}
               {statusGuide && (

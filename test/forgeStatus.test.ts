@@ -2,83 +2,111 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
-// forgeFacets.ts imports the Jahia SSR engine library at module load; stub it so the pure
-// status helpers can be imported and tested in a plain Node environment.
+// The status helpers import the Jahia SSR engine library at module load; stub it so they can be
+// tested in a plain Node environment, with fake JCR nodes.
 const queryPages = vi.fn();
+const addCacheDependency = vi.fn();
 vi.mock("@jahia/javascript-modules-library", () => ({
-  getChildNodes: () => [],
+  getChildNodes: (node: { children: unknown[] }) => node.children,
   getNodesByJCRQuery: (...args: unknown[]) => queryPages(...args),
   buildNodeUrl: (node: { path: string }) => `/cms/render/live/en${node.path}.html`,
-  server: { osgi: { getService: () => null } },
+  server: { osgi: { getService: () => null }, render: { addCacheDependency } },
 }));
 
-const { FORGE_STATUSES, forgeStatusLabel, forgeStatusSummary } = await import(
-  "../src/components/forge/forgeFacets"
+const { FORGE_STATUS_ROOT, findForgeStatus, forgeStatusLabel, forgeStatuses } = await import(
+  "../src/components/forge/forgeStatuses"
 );
 const { statusGuideAnchor, statusGuideUrl } = await import("../src/components/forge/statusGuide");
 
-const LOCALES_DIR = join(__dirname, "..", "settings", "locales");
+/** A fake JCR node: its name, its string properties and, for a category, its types. */
+function node(name: string, props: Record<string, string>, types: string[] = ["jnt:category"]) {
+  return {
+    getName: () => name,
+    isNodeType: (type: string) => types.includes(type),
+    hasProperty: (prop: string) => prop in props,
+    getProperty: (prop: string) => ({ getString: () => props[prop] }),
+  };
+}
 
-const locales = readdirSync(LOCALES_DIR)
-  .filter((file) => file.endsWith(".json"))
-  .map((file) => ({
-    file,
-    ...(JSON.parse(readFileSync(join(LOCALES_DIR, file), "utf8")) as {
-      statuses?: Record<string, string>;
-      statusGuide?: {
-        link?: string;
-        title?: string;
-        intro?: string;
-        short?: Record<string, string>;
-        long?: Record<string, string>;
-      };
-    }),
-  }));
+/** A fake session that holds the status category with these children, or none. */
+function session(children: unknown[] | null) {
+  return {
+    nodeExists: (path: string) => children !== null && path === FORGE_STATUS_ROOT,
+    getNode: () => ({ children }),
+  };
+}
+
+const renderContext = {};
+
+/** The statuses that a view reads from this session. */
+function read(fakeSession: unknown) {
+  return forgeStatuses(fakeSession as never, renderContext as never);
+}
+
+const supported = node("supported", {
+  "jcr:title": "Supported",
+  summary: "Officially supported by Jahia.",
+  definition: "Built by the Jahia engineering team.",
+});
+const reviewed = node("community-reviewed", { "jcr:title": "Community (reviewed)" });
+
+describe("forgeStatuses", () => {
+  it("reads the status categories in order, with their texts", () => {
+    expect(read(session([supported, reviewed]))).toEqual([
+      {
+        value: "supported",
+        label: "Supported",
+        summary: "Officially supported by Jahia.",
+        definition: "Built by the Jahia engineering team.",
+      },
+      { value: "community-reviewed", label: "Community (reviewed)", summary: "", definition: "" },
+    ]);
+  });
+
+  it("makes the rendered fragment depend on the status categories, so an edit flushes it", () => {
+    read(session([supported]));
+    expect(addCacheDependency).toHaveBeenLastCalledWith(
+      { flushOnPathMatchingRegexp: "/sites/systemsite/categories/module-statuses.*" },
+      renderContext,
+    );
+  });
+
+  it("labels a category with no title by its name", () => {
+    expect(read(session([node("labs", {})]))[0].label).toBe("labs");
+  });
+
+  it("skips a child that is not a category", () => {
+    const other = node("notes", {}, ["jnt:text"]);
+    expect(read(session([other, supported])).map((s) => s.value)).toEqual(["supported"]);
+  });
+
+  it("gives no status when the status category is missing", () => {
+    expect(read(session(null))).toEqual([]);
+  });
+
+  it("gives no status when the categories cannot be read", () => {
+    const broken = {
+      nodeExists: () => {
+        throw new Error("no access");
+      },
+    };
+    expect(read(broken)).toEqual([]);
+  });
+});
 
 describe("forgeStatusLabel", () => {
-  // A stand-in for i18next's t: the label when the key exists, else the default value.
-  const labels: Record<string, string> = { "statuses.community-reviewed": "Community (reviewed)" };
-  const t = (key: string, options: { defaultValue: string }) => labels[key] ?? options.defaultValue;
+  const statuses = read(session([supported, reviewed]));
 
-  it("shows the label of a status", () => {
-    expect(forgeStatusLabel(t, "community-reviewed")).toBe("Community (reviewed)");
+  it("shows the label of a stored status", () => {
+    expect(forgeStatusLabel(statuses, "community-reviewed")).toBe("Community (reviewed)");
   });
 
-  it("finds the label of a capitalized value, as migrated data stores it", () => {
-    expect(forgeStatusLabel(t, "Community-Reviewed")).toBe("Community (reviewed)");
+  it("finds a capitalized value, as migrated data stores it", () => {
+    expect(findForgeStatus(statuses, "Supported")?.summary).toBe("Officially supported by Jahia.");
   });
 
-  it("shows a value with no label as stored", () => {
-    expect(forgeStatusLabel(t, "unknown")).toBe("unknown");
-  });
-});
-
-describe("status labels", () => {
-  it.each(locales)("$file: labels every status the storefront offers", ({ statuses }) => {
-    for (const status of FORGE_STATUSES) {
-      expect(statuses?.[status], `statuses.${status} is missing`).toBeTypeOf("string");
-    }
-  });
-
-  it.each(locales)("$file: shows community-reviewed as Community (reviewed)", ({ statuses }) => {
-    expect(statuses?.["community-reviewed"]).toBe("Community (reviewed)");
-  });
-});
-
-describe("forgeStatusSummary", () => {
-  const definitions: Record<string, string> = { "statusGuide.short.labs": "A Jahia proof of concept." };
-  const t = (key: string, options: { defaultValue: string }) => definitions[key] ?? options.defaultValue;
-
-  it("shows the short definition of a status", () => {
-    expect(forgeStatusSummary(t, "labs")).toBe("A Jahia proof of concept.");
-  });
-
-  it("finds the definition of a capitalized value", () => {
-    expect(forgeStatusSummary(t, "Labs")).toBe("A Jahia proof of concept.");
-  });
-
-  it("gives no definition for a status with none", () => {
-    expect(forgeStatusSummary(t, "prereleased")).toBe("");
+  it("shows a value with no category as stored", () => {
+    expect(forgeStatusLabel(statuses, "prereleased")).toBe("prereleased");
   });
 });
 
@@ -107,13 +135,19 @@ describe("status guide", () => {
     expect(statusGuideAnchor("Community-Reviewed")).toBe("status-community-reviewed");
   });
 
-  it.each(locales)("$file: defines every status the storefront offers", ({ statusGuide }) => {
-    for (const key of ["link", "title", "intro"] as const) {
+  const LOCALES_DIR = join(__dirname, "..", "settings", "locales");
+  const locales = readdirSync(LOCALES_DIR)
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => ({
+      file,
+      ...(JSON.parse(readFileSync(join(LOCALES_DIR, file), "utf8")) as {
+        statusGuide?: Record<string, string>;
+      }),
+    }));
+
+  it.each(locales)("$file: holds the texts of the status guide page", ({ statusGuide }) => {
+    for (const key of ["link", "title", "intro"]) {
       expect(statusGuide?.[key], `statusGuide.${key} is missing`).toBeTypeOf("string");
-    }
-    for (const status of FORGE_STATUSES) {
-      expect(statusGuide?.short?.[status], `statusGuide.short.${status} is missing`).toBeTypeOf("string");
-      expect(statusGuide?.long?.[status], `statusGuide.long.${status} is missing`).toBeTypeOf("string");
     }
   });
 });

@@ -1,15 +1,15 @@
 import { Area, jahiaComponent } from "@jahia/javascript-modules-library";
 import { useTranslation } from "react-i18next";
 import { Layout } from "~/templates/Layout";
-import { FORGE_STATUSES, forgeStatusLabel } from "~/components/forge/forgeFacets";
+import { forgeStatuses } from "~/components/forge/forgeStatuses";
 import { STATUS_GUIDE_TEMPLATE, statusGuideAnchor } from "~/components/forge/statusGuide";
 import styles from "./statuses.module.css";
 
 /**
  * Page template that defines each module status, linked from the Status filter and from the
  * status badge of a module page (statusGuide.ts finds the page by this template name). The
- * definitions come from the `statusGuide.long` locale map. The `main` area below them takes any
- * content an editor adds.
+ * statuses and their definitions are the module status categories, in their order. The `main`
+ * area below them takes any content an editor adds.
  */
 jahiaComponent(
   {
@@ -21,8 +21,9 @@ jahiaComponent(
     // in the default template, so the fragment is cached per user.
     properties: { "cache.perUser": "true" },
   },
-  ({ "jcr:title": title }: { "jcr:title"?: string }) => {
+  ({ "jcr:title": title }: { "jcr:title"?: string }, { currentNode, renderContext }) => {
     const { t } = useTranslation();
+    const statuses = forgeStatuses(currentNode.getSession(), renderContext);
     const heading = title ?? t("statusGuide.title");
     return (
       <Layout title={heading}>
@@ -30,15 +31,15 @@ jahiaComponent(
           <h1 className={styles.title}>{heading}</h1>
           <p className={styles.intro}>{t("statusGuide.intro")}</p>
           <dl className={styles.list}>
-            {FORGE_STATUSES.map((status) => (
+            {statuses.map((status) => (
               <div
-                key={status}
-                id={statusGuideAnchor(status)}
+                key={status.value}
+                id={statusGuideAnchor(status.value)}
                 className={styles.item}
-                data-status-definition={status}
+                data-status-definition={status.value}
               >
-                <dt className={styles.term}>{forgeStatusLabel(t, status)}</dt>
-                <dd className={styles.definition}>{t(`statusGuide.long.${status}`)}</dd>
+                <dt className={styles.term}>{status.label}</dt>
+                <dd className={styles.definition}>{status.definition}</dd>
               </div>
             ))}
           </dl>

@@ -1,5 +1,5 @@
 import type { Labels } from "./ModuleEditor.client";
-import { FORGE_STATUSES, forgeStatusLabel } from "./forgeFacets";
+import type { ForgeStatus } from "./forgeStatuses";
 
 /**
  * Build the ModuleEditor's translated label bag. Kept next to ModuleEditor (which owns the
@@ -9,6 +9,7 @@ import { FORGE_STATUSES, forgeStatusLabel } from "./forgeFacets";
  */
 export function buildEditorLabels(
   t: (key: string, options?: { defaultValue: string }) => string,
+  statuses: readonly ForgeStatus[],
 ): Labels {
   return {
     edit: t("editor.edit"),
@@ -88,7 +89,7 @@ export function buildEditorLabels(
     },
     metadata: {
       status: t("editor.metadata.status"),
-      statusOptions: Object.fromEntries(FORGE_STATUSES.map((s) => [s, forgeStatusLabel(t, s)])),
+      statusOptions: Object.fromEntries(statuses.map((s) => [s.value, s.label])),
       category: t("editor.metadata.category"),
       noCategories: t("editor.metadata.noCategories"),
       categoryAdd: t("editor.metadata.categoryAdd"),

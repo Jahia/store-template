@@ -19,12 +19,8 @@ import {
   versionDownloadUrl,
 } from "./versions";
 import { forgeDependencyGraph } from "./dependencies";
-import {
-  FORGE_STATUSES,
-  forgeCategoryOptions,
-  forgeStatusLabel,
-  forgeStatusSummary,
-} from "./forgeFacets";
+import { forgeCategoryOptions } from "./forgeFacets";
+import { findForgeStatus, forgeStatuses } from "./forgeStatuses";
 import { statusGuideAnchor, statusGuideUrl } from "./statusGuide";
 import { ReviewedMedal } from "./ReviewedMedal";
 import { buildEditorLabels } from "./editorLabels";
@@ -123,7 +119,9 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
     error: t("publish.module.error"),
   };
 
-  const EDITOR_LABELS = buildEditorLabels(t);
+  // The module statuses (categories): the badge texts and the editor choices.
+  const statuses = forgeStatuses(node.getSession(), renderContext);
+  const EDITOR_LABELS = buildEditorLabels(t, statuses);
 
   const title = str(node, "jcr:title") || node.getName();
   // Richtext fields are sanitized server-side before they reach the DOM (covers
@@ -134,7 +132,9 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const status = str(node, "status");
   // The badge shows the short definition of the status on hover and keyboard focus, and links to
   // its long definition when the site has a status guide page.
-  const statusSummary = status ? forgeStatusSummary(t, status) : "";
+  const statusInfo = status ? findForgeStatus(statuses, status) : undefined;
+  const statusLabel = statusInfo?.label ?? status;
+  const statusSummary = statusInfo?.summary ?? "";
   const statusGuide = status ? statusGuideUrl(renderContext.getSite()) : null;
   const icon = forgeIconUrl(node);
   const shots = screenshotItems(node);
@@ -220,7 +220,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
                   aria-describedby={statusSummary ? "detail-status-summary" : undefined}
                 >
                   <ReviewedMedal status={status} />
-                  {forgeStatusLabel(t, status)}
+                  {statusLabel}
                 </a>
               ) : (
                 <span
@@ -230,7 +230,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
                   aria-describedby={statusSummary ? "detail-status-summary" : undefined}
                 >
                   <ReviewedMedal status={status} />
-                  {forgeStatusLabel(t, status)}
+                  {statusLabel}
                 </span>
               ))}
             {/* The accessible description of the badge: the tooltip text, which ::after does not expose. */}
@@ -283,7 +283,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
                 codeRepository,
               },
               status,
-              statusOptions: [...FORGE_STATUSES],
+              statusOptions: statuses.map((s) => s.value),
               authorDisplay: str(node, "authorNameDisplayedAs") || "username",
               authorDisplayOptions: AUTHOR_DISPLAY_OPTIONS,
               categoryOptions,
@@ -304,7 +304,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
         <DetailInfoRail
           moduleId={moduleId}
           groupId={groupId}
-          status={status}
+          statusLabel={statusLabel}
           categoryNames={categoryNames}
           author={author}
           authorURL={authorURL}

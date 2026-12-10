@@ -2,18 +2,22 @@
 
 ## 5.2.0 (unreleased)
 
-**Requires `jahia-store` 5.3.0**, which defines the `community-reviewed` status.
+**Requires `jahia-store` 5.3.0**, which creates the module status categories.
 
 ### Added
 
+- **Statuses from categories.** The storefront reads the module statuses from the category *Module
+  statuses* of `jahia-store`: the Status filter, the status badge, the module editor and the Information
+  rail. Each status shows the title of its category instead of its capitalized key. A status that an
+  administrator adds or renames in jContent shows in the storefront with no new release.
 - **Community (reviewed) status.** Module owners can pick *Community (reviewed)* in the module editor, and
-  the storefront offers it as a Status filter. Each status now shows a label from the locales (`statuses`)
-  instead of its capitalized key.
+  the storefront offers it as a Status filter.
 - **Status definitions.** A new page template, *Store page (module statuses)*, defines each status. A new
   store gets a *Module statuses* page on it. The Status filter links to that page with *What the statuses
   mean*. On a module page, the status badge shows a one-sentence definition on hover and keyboard focus,
   and links to the full definition. An existing store gets the link and the badge link once an
-  administrator creates a page on that template. The definitions come from the locales (`statusGuide`).
+  administrator creates a page on that template. The definitions are the *Short definition* and
+  *Definition* fields of the status categories.
 - **Reviewed medal.** The status badge of a Community (reviewed) module has an accent color and a medal
   icon, on the module card and on the module page.
 

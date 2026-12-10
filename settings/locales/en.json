@@ -52,32 +52,10 @@
       "name": "Name (A–Z)"
     }
   },
-  "statuses": {
-    "community": "Community",
-    "community-reviewed": "Community (reviewed)",
-    "labs": "Labs",
-    "prereleased": "Prereleased",
-    "supported": "Supported",
-    "legacy": "Legacy"
-  },
   "statusGuide": {
     "link": "What the statuses mean",
     "title": "Module statuses",
-    "intro": "Each module in the store has a status. The status tells you who builds the module, and whether Jahia supports it.",
-    "short": {
-      "supported": "Officially supported by Jahia. The support team helps you with any issue.",
-      "community-reviewed": "Reviewed by Jahia and safe to use in production. An active maintainer fixes issues on a best-effort basis. Not covered by Jahia Support.",
-      "community": "Contributed by a Jahian or a community member. Jahia does not check its quality or support it.",
-      "labs": "A Jahia proof of concept, released to gauge interest. Not supported, not for production.",
-      "legacy": "Its source repository is archived. The module stays available, with no new development."
-    },
-    "long": {
-      "supported": "Built by the Jahia engineering team and officially supported by Jahia. If you have an issue with the module, the Jahia support team helps you.",
-      "community-reviewed": "A community module that Jahia has reviewed against the standards of its own modules, and that is safe to use in production. Jahia Support does not cover it, but an active maintainer answers issues on its GitHub repository on a best-effort basis. Before a module gets this status, a Jahia designer and product manager review its interface, which uses Moonstone, the Jahia Design System. The module is available in English, French and German, and is tested on a website with 10,000 pages. Automated Cypress tests check its features at every change. It passes the Jahia security scan, the Jahia code quality checks in SonarQube, and the Jahia front-end and code review standards. Its store page has a description and screenshots.",
-      "community": "Contributed by a Jahian or by an external member of the community. Jahia does not check its quality and does not support it.",
-      "labs": "Usually comes from a proof of concept. Jahia releases it to gauge interest in its features, so it can be incomplete. Jahia does not support it and does not recommend it for production use.",
-      "legacy": "Its source repository is archived, so the module gets no new development. The module stays available in the store, and you can still fork its repository."
-    }
+    "intro": "Each module in the store has a status. The status tells you who builds the module, and whether Jahia supports it."
   },
   "modulesList": {
     "empty": "No published modules yet.",
