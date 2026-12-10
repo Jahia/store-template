@@ -1,7 +1,6 @@
-/** The status a medal marks in a status badge. */
 export const REVIEWED_STATUS = "community-reviewed";
 
-/** A medal icon, shown before the label of a status badge of a reviewed module. */
+/** The medal before the label of the status badge of a reviewed module; `status` is the category name. */
 export function ReviewedMedal({ status }: Readonly<{ status: string }>): JSX.Element | null {
   if (status !== REVIEWED_STATUS) return null;
   return (

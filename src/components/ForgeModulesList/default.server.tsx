@@ -90,7 +90,6 @@ jahiaComponent(
     const { t } = useTranslation();
     const site = renderContext.getSite();
     const session = currentNode.getSession();
-    // The status facet options: the module status categories.
     const statusOptions = forgeStatuses(session, renderContext);
     const request = renderContext.getRequest();
     const basePath = startNode ? startNode.getPath() : `${site.getPath()}/contents/modules-repository`;
@@ -114,7 +113,6 @@ jahiaComponent(
     const categoryOptions = forgeCategoryOptions(site.getSiteKey(), session);
     const allowedCategoryUuids = new Set(categoryOptions.map((c) => c.uuid));
     const categories = selectedCategories.filter((u) => allowedCategoryUuids.has(u));
-    // The page that defines each status, linked under the Status facet when the site has one.
     const statusGuide = statusGuideUrl(site);
 
     // ---- build the (filtered) query ----
@@ -210,28 +208,30 @@ jahiaComponent(
                 <option value="name">{labels.sortName}</option>
               </select>
             </div>
-            <fieldset className={filterStyles.facets}>
-              <legend className={filterStyles.legend}>{labels.status}</legend>
-              {/* Alphabetical so the facet is easy to scan, as the category facet. */}
-              {[...statusOptions]
-                .sort((a, b) => a.label.localeCompare(b.label))
-                .map((s) => (
-                  <label key={s.value} className={filterStyles.facet}>
-                    <input
-                      type="checkbox"
-                      name="status"
-                      value={s.value}
-                      defaultChecked={statuses.includes(s.value)}
-                    />
-                    <span>{s.label}</span>
-                  </label>
-                ))}
-              {statusGuide && (
-                <a className={filterStyles.guideLink} href={statusGuide} data-status-guide-link="">
-                  {t("statusGuide.link")}
-                </a>
-              )}
-            </fieldset>
+            {statusOptions.length > 0 && (
+              <fieldset className={filterStyles.facets}>
+                <legend className={filterStyles.legend}>{labels.status}</legend>
+                {/* Alphabetical so the facet is easy to scan, as the category facet. */}
+                {[...statusOptions]
+                  .sort((a, b) => a.label.localeCompare(b.label))
+                  .map((s) => (
+                    <label key={s.value} className={filterStyles.facet}>
+                      <input
+                        type="checkbox"
+                        name="status"
+                        value={s.value}
+                        defaultChecked={statuses.includes(s.value)}
+                      />
+                      <span>{s.label}</span>
+                    </label>
+                  ))}
+                {statusGuide && (
+                  <a className={filterStyles.guideLink} href={statusGuide} data-status-guide-link="">
+                    {t("statusGuide.link")}
+                  </a>
+                )}
+              </fieldset>
+            )}
             {categoryOptions.length > 0 && (
               <fieldset className={filterStyles.facets}>
                 <legend className={filterStyles.legend}>{labels.categories}</legend>

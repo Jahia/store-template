@@ -45,6 +45,10 @@
                                       jcr:primaryType="jnt:translation"
                                       jcr:mixinTypes="mix:title"
                                       jcr:title="Module statuses"/>
+                    <j:translation_fr jcr:language="fr"
+                                      jcr:primaryType="jnt:translation"
+                                      jcr:mixinTypes="mix:title"
+                                      jcr:title="Statuts des modules"/>
                     <main jcr:primaryType="jnt:contentList"/>
                 </module-statuses>
             </home>

@@ -1,7 +1,7 @@
 import { buildNodeUrl, jahiaComponent } from "@jahia/javascript-modules-library";
 import { ForgeEntryCard } from "~/components/forge/ForgeEntryCard";
 import { excerpt, forgeAuthor, forgeCategoryNames, forgeIconUrl } from "~/components/forge/forgeCard";
-import { forgeStatusLabel, forgeStatuses } from "~/components/forge/forgeStatuses";
+import { forgeStatuses, shownForgeStatus } from "~/components/forge/forgeStatuses";
 
 interface ForgeEntryProps {
   "jcr:title"?: string;
@@ -25,8 +25,7 @@ jahiaComponent(
         excerpt={excerpt(description || "")}
         iconUrl={forgeIconUrl(currentNode)}
         detailUrl={buildNodeUrl(currentNode)}
-        status={status}
-        statusLabel={status ? forgeStatusLabel(forgeStatuses(currentNode.getSession(), renderContext), status) : undefined}
+        status={status ? shownForgeStatus(forgeStatuses(currentNode.getSession(), renderContext), status) : undefined}
         author={forgeAuthor(currentNode)}
         categories={forgeCategoryNames(currentNode)}
       />

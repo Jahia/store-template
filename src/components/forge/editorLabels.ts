@@ -8,7 +8,7 @@ import type { ForgeStatus } from "./forgeStatuses";
  * here resolves to a plain string.
  */
 export function buildEditorLabels(
-  t: (key: string, options?: { defaultValue: string }) => string,
+  t: (key: string) => string,
   statuses: readonly ForgeStatus[],
 ): Labels {
   return {

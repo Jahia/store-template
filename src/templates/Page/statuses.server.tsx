@@ -5,26 +5,20 @@ import { forgeStatuses } from "~/components/forge/forgeStatuses";
 import { STATUS_GUIDE_TEMPLATE, statusGuideAnchor } from "~/components/forge/statusGuide";
 import styles from "./statuses.module.css";
 
-/**
- * Page template that defines each module status, linked from the Status filter and from the
- * status badge of a module page (statusGuide.ts finds the page by this template name). The
- * statuses and their definitions are the module status categories, in their order. The `main`
- * area below them takes any content an editor adds.
- */
+/** Page template that defines each module status, in the order of the status categories. */
 jahiaComponent(
   {
     nodeType: "jnt:page",
     name: STATUS_GUIDE_TEMPLATE,
     displayName: "Store page (module statuses)",
     componentType: "template",
-    // SECURITY (SEC-375 / GHSA-g6wp-ghxm-mx76): Layout renders the viewer's own username, as
-    // in the default template, so the fragment is cached per user.
+    // SEC-375: Layout renders the viewer's username.
     properties: { "cache.perUser": "true" },
   },
   ({ "jcr:title": title }: { "jcr:title"?: string }, { currentNode, renderContext }) => {
     const { t } = useTranslation();
     const statuses = forgeStatuses(currentNode.getSession(), renderContext);
-    const heading = title ?? t("statusGuide.title");
+    const heading = title || t("statusGuide.title");
     return (
       <Layout title={heading}>
         <section className={styles.guide} data-status-guide="">

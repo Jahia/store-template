@@ -11,9 +11,8 @@ export function statusGuideAnchor(status: string): string {
 }
 
 /**
- * The URL of the page that explains the module statuses: the first page of the site that uses
- * the `statuses` template. Null when the site has no such page, as on a store created before the
- * template existed, so a caller shows no link.
+ * The URL of a page of the site that uses the `statuses` template, or null when the site has none,
+ * as on a store created before the template existed.
  */
 export function statusGuideUrl(site: JCRSiteNode): string | null {
   try {
@@ -23,8 +22,8 @@ export function statusGuideUrl(site: JCRSiteNode): string | null {
       1,
     );
     return pages.length > 0 ? buildNodeUrl(pages[0]) : null;
-  } catch {
-    // No query support, or the page is not readable for this visitor: no link.
+  } catch (error) {
+    console.warn(`Cannot find the status guide page of ${site.getPath()}`, error);
     return null;
   }
 }
