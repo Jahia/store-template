@@ -1,12 +1,7 @@
 import type { Labels } from "./ModuleEditor.client";
 import type { ForgeStatus } from "./forgeStatuses";
 
-/**
- * Build the ModuleEditor's translated label bag. Kept next to ModuleEditor (which owns the
- * {@link Labels} shape) so the two stay in step, and out of ForgeEntryDetail — whose render path
- * was dominated by this ~85-line literal. `t` is react-i18next's translation function; every key
- * here resolves to a plain string.
- */
+// t is react-i18next's; each key here resolves to a plain string.
 export function buildEditorLabels(
   t: (key: string) => string,
   statuses: readonly ForgeStatus[],

@@ -10,7 +10,7 @@ interface DetailInfoRailProps {
   moduleId: string;
   groupId: string;
   /** The label of the module status, or "" to omit the row. */
-  statusLabel: string;
+  statusLabel?: string;
   categoryNames: string[];
   author: string;
   authorURL: string;

@@ -181,38 +181,40 @@
   color: var(--color-text);
   text-decoration: underline;
 }
-/* The short definition of the status, shown on hover AND keyboard focus. aria-describedby
-   carries the same text for assistive tech. As the badge's own ::after, the tooltip keeps
-   :hover, so the pointer can move onto it (WCAG 2.2 SC 1.4.13). */
+/* The short definition of the status, shown on hover AND keyboard focus; aria-describedby carries
+   the same text. As the badge's own ::after, with its 6px offset as a transparent border, the tooltip
+   keeps :hover while the pointer moves onto it; Escape hides it (StatusTooltipDismiss). WCAG 2.2 SC 1.4.13.
+   display: none keeps the hidden box out of the page width. */
 .status[data-tooltip] {
   position: relative;
 }
 .status[data-tooltip]::after {
   content: attr(data-tooltip);
+  display: none;
   position: absolute;
-  top: calc(100% + 6px);
+  top: 100%;
   left: 0;
   z-index: 5;
+  box-sizing: border-box;
   width: max-content;
-  max-width: min(20rem, 80vw);
+  max-width: min(20rem, calc(100vw - 9rem));
+  border-top: 6px solid transparent;
+  background-clip: padding-box;
   padding: 0.45rem 0.65rem;
-  border-radius: 6px;
-  background: var(--color-navy);
+  border-radius: 6px / 12px 12px 6px 6px; /* 6px inside the transparent top border */
+  background-color: var(--color-navy);
   color: #fff;
   font-size: 0.8rem;
   font-weight: 500;
   line-height: 1.4;
   white-space: normal;
-  visibility: hidden;
-  opacity: 0;
-  transform: translateY(-3px);
-  transition: opacity 150ms var(--ease), transform 150ms var(--ease), visibility 150ms;
 }
 .status[data-tooltip]:hover::after,
 .status[data-tooltip]:focus-visible::after {
-  visibility: visible;
-  opacity: 1;
-  transform: translateY(0);
+  display: block;
+}
+.status[data-tooltip][data-tooltip-dismissed]::after {
+  display: none;
 }
 
 .section {

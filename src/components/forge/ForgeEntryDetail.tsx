@@ -21,6 +21,7 @@ import {
 import { forgeDependencyGraph } from "./dependencies";
 import { forgeCategoryOptions } from "./forgeFacets";
 import { editorStatuses, findForgeStatus, forgeStatuses, shownForgeStatus } from "./forgeStatuses";
+import StatusTooltipDismiss from "./StatusTooltipDismiss.client";
 import { statusGuideAnchor, statusGuideUrl } from "./statusGuide";
 import { ReviewedMedal } from "./ReviewedMedal";
 import { buildEditorLabels } from "./editorLabels";
@@ -130,10 +131,10 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const description = sanitizeHtml(str(node, "description"));
   const license = sanitizeHtml(str(node, "license"));
   const codeRepository = str(node, "codeRepository");
-  const shown = shownForgeStatus(statuses, storedStatus);
-  const status = shown.value;
-  const statusLabel = shown.label;
-  const statusSummary = shown.summary;
+  const shown = storedStatus ? shownForgeStatus(statuses, storedStatus) : undefined;
+  const status = shown?.value;
+  const statusLabel = shown?.label;
+  const statusSummary = shown?.summary;
   // The guide defines only the categories, so a value that none matches gets no link.
   const statusGuide = findForgeStatus(statuses, storedStatus) ? statusGuideUrl(renderContext.getSite()) : null;
   const StatusBadge = statusGuide ? "a" : "span";
@@ -158,9 +159,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const session = node.getSession();
   const uploadActionUrl = canEdit ? createEntryActionUrl(session, repoPath) : null;
 
-  // Metadata (editable by owners; shown to everyone in the Information panel).
-  // The editor's category choices come from the forge config's root category, as the facet rail's do,
-  // not from the legacy `rootCategory` property that the settings migration left unset.
+  // Not the legacy rootCategory property, which the settings migration left unset.
   const categoryOptions = forgeCategoryOptions(renderContext.getSite().getSiteKey(), session);
   const categoryValue = strValues(node, "j:defaultCategory");
   const categoryNames = forgeCategoryNames(node);
@@ -228,6 +227,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
                 {statusSummary}
               </span>
             )}
+            {statusSummary && <Island component={StatusTooltipDismiss} />}
           </div>
         </div>
         {/* Top-right corner: the latest-version download CTA + the "Versions" popup trigger. */}
@@ -271,7 +271,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
                 authorURL: str(node, "authorURL"),
                 codeRepository,
               },
-              status,
+              status: status ?? "",
               statusOptions: statusChoices.map((s) => s.value),
               authorDisplay: str(node, "authorNameDisplayedAs") || "username",
               authorDisplayOptions: AUTHOR_DISPLAY_OPTIONS,

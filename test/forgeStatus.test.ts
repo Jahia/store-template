@@ -28,7 +28,10 @@ function node(name: string, props: Record<string, string>, types: string[] = ["j
 function session(children: unknown[] | null) {
   return {
     nodeExists: (path: string) => children !== null && path === FORGE_STATUS_ROOT,
-    getNode: () => ({ children }),
+    getNode: (path: string) => {
+      if (path !== FORGE_STATUS_ROOT) throw new Error(`unexpected read of ${path}`);
+      return { children };
+    },
   };
 }
 
@@ -84,8 +87,11 @@ describe("forgeStatuses", () => {
     expect(read(session([other, supported])).map((s) => s.value)).toEqual(["supported"]);
   });
 
-  it("gives no status when the status category is missing", () => {
+  it("gives no status, and logs nothing, when the status category is missing", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     expect(read(session(null))).toEqual([]);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
   });
 
   it("gives no status, and logs why, when the categories cannot be read", () => {
