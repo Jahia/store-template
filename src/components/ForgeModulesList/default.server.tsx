@@ -109,7 +109,7 @@ jahiaComponent(
     let page = Number.parseInt(request.getParameter("page") || "1", 10);
     if (!Number.isFinite(page) || page < 1) page = 1;
 
-    // ---- category facet options (the site's root-category children) ----
+    // ---- category facet options (the site's root-category children, except the module statuses) ----
     const categoryOptions = forgeCategoryOptions(site.getSiteKey(), session);
     const allowedCategoryUuids = new Set(categoryOptions.map((c) => c.uuid));
     const categories = selectedCategories.filter((u) => allowedCategoryUuids.has(u));

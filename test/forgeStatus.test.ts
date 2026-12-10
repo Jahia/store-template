@@ -4,31 +4,19 @@ import { describe, expect, it, vi } from "vitest";
 const queryPages = vi.fn();
 const addCacheDependency = vi.fn();
 vi.mock("@jahia/javascript-modules-library", () => ({
-  getChildNodes: (node: { children: unknown[] }, limit: number) =>
-    node.children.slice(0, limit),
+  getChildNodes: (node: { children: unknown[] }, limit: number) => node.children.slice(0, limit),
   getNodesByJCRQuery: (...args: unknown[]) => queryPages(...args),
-  buildNodeUrl: (node: { path: string }) =>
-    `/cms/render/live/en${node.path}.html`,
+  buildNodeUrl: (node: { path: string }) => `/cms/render/live/en${node.path}.html`,
   server: { osgi: { getService: () => null }, render: { addCacheDependency } },
 }));
 
-const {
-  FORGE_STATUS_ROOT,
-  editorStatuses,
-  findForgeStatus,
-  forgeStatuses,
-  shownForgeStatus,
-} = await import("../src/components/forge/forgeStatuses");
-const { statusGuideAnchor, statusGuideUrl } =
-  await import("../src/components/forge/statusGuide");
-const { buildEditorLabels } =
-  await import("../src/components/forge/editorLabels");
+const { FORGE_STATUS_ROOT, editorStatuses, findForgeStatus, forgeStatuses, shownForgeStatus } = await import(
+  "../src/components/forge/forgeStatuses"
+);
+const { statusGuideAnchor, statusGuideUrl } = await import("../src/components/forge/statusGuide");
+const { buildEditorLabels } = await import("../src/components/forge/editorLabels");
 
-function node(
-  name: string,
-  props: Record<string, string>,
-  types: string[] = ["jnt:category"],
-) {
+function node(name: string, props: Record<string, string>, types: string[] = ["jnt:category"]) {
   return {
     getName: () => name,
     isNodeType: (type: string) => types.includes(type),
@@ -39,8 +27,7 @@ function node(
 
 function session(children: unknown[] | null) {
   return {
-    nodeExists: (path: string) =>
-      children !== null && path === FORGE_STATUS_ROOT,
+    nodeExists: (path: string) => children !== null && path === FORGE_STATUS_ROOT,
     getNode: () => ({ children }),
   };
 }
@@ -56,9 +43,7 @@ const supported = node("supported", {
   summary: "Officially supported by Jahia.",
   definition: "Built by the Jahia engineering team.",
 });
-const reviewed = node("community-reviewed", {
-  "jcr:title": "Community (reviewed)",
-});
+const reviewed = node("community-reviewed", { "jcr:title": "Community (reviewed)" });
 
 describe("forgeStatuses", () => {
   it("reads the status categories in order, with their texts", () => {
@@ -69,32 +54,21 @@ describe("forgeStatuses", () => {
         summary: "Officially supported by Jahia.",
         definition: "Built by the Jahia engineering team.",
       },
-      {
-        value: "community-reviewed",
-        label: "Community (reviewed)",
-        summary: "",
-        definition: "",
-      },
+      { value: "community-reviewed", label: "Community (reviewed)", summary: "", definition: "" },
     ]);
   });
 
   it.each([
     ["exists", [supported]],
     ["is missing", null],
-  ])(
-    "makes the fragment depend on the status categories when the category %s",
-    (_case, children) => {
-      addCacheDependency.mockClear();
-      read(session(children));
-      expect(addCacheDependency).toHaveBeenCalledWith(
-        {
-          flushOnPathMatchingRegexp:
-            "/sites/systemsite/categories/module-statuses.*",
-        },
-        renderContext,
-      );
-    },
-  );
+  ])("makes the fragment depend on the status categories when the category %s", (_case, children) => {
+    addCacheDependency.mockClear();
+    read(session(children));
+    expect(addCacheDependency).toHaveBeenCalledWith(
+      { flushOnPathMatchingRegexp: "/sites/systemsite/categories/module-statuses.*" },
+      renderContext,
+    );
+  });
 
   it("reads at most 50 statuses", () => {
     const many = Array.from({ length: 60 }, (_, i) => node(`s${i}`, {}));
@@ -107,9 +81,7 @@ describe("forgeStatuses", () => {
 
   it("skips a child that is not a category", () => {
     const other = node("notes", {}, ["jnt:text"]);
-    expect(read(session([other, supported])).map((s) => s.value)).toEqual([
-      "supported",
-    ]);
+    expect(read(session([other, supported])).map((s) => s.value)).toEqual(["supported"]);
   });
 
   it("gives no status when the status category is missing", () => {
@@ -125,10 +97,7 @@ describe("forgeStatuses", () => {
       },
     };
     expect(read(broken)).toEqual([]);
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining(FORGE_STATUS_ROOT),
-      failure,
-    );
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(FORGE_STATUS_ROOT), failure);
     warn.mockRestore();
   });
 });
@@ -137,15 +106,11 @@ describe("shownForgeStatus", () => {
   const statuses = read(session([supported, reviewed]));
 
   it("shows the category of a stored status", () => {
-    expect(shownForgeStatus(statuses, "community-reviewed").label).toBe(
-      "Community (reviewed)",
-    );
+    expect(shownForgeStatus(statuses, "community-reviewed").label).toBe("Community (reviewed)");
   });
 
   it("finds the category of a capitalized value, as migrated data stores it", () => {
-    expect(findForgeStatus(statuses, "Supported")?.summary).toBe(
-      "Officially supported by Jahia.",
-    );
+    expect(findForgeStatus(statuses, "Supported")?.summary).toBe("Officially supported by Jahia.");
     expect(shownForgeStatus(statuses, "Supported").value).toBe("supported");
   });
 
@@ -159,24 +124,17 @@ describe("shownForgeStatus", () => {
   });
 
   it("shows nothing for a module with no status", () => {
-    expect(shownForgeStatus(statuses, "")).toMatchObject({
-      value: "",
-      label: "",
-    });
+    expect(shownForgeStatus(statuses, "")).toMatchObject({ value: "", label: "" });
   });
 });
 
 describe("the module editor", () => {
   const statuses = read(session([supported, reviewed]));
 
-  const values = (stored: string) =>
-    editorStatuses(statuses, stored).map((s) => s.value);
+  const values = (stored: string) => editorStatuses(statuses, stored).map((s) => s.value);
 
   it("labels each status choice with the title of its category, and a stored value as the badge shows it", () => {
-    expect(
-      buildEditorLabels((key) => key, editorStatuses(statuses, "prereleased"))
-        .metadata.statusOptions,
-    ).toEqual({
+    expect(buildEditorLabels((key) => key, editorStatuses(statuses, "prereleased")).metadata.statusOptions).toEqual({
       supported: "Supported",
       "community-reviewed": "Community (reviewed)",
       prereleased: "Prereleased",
@@ -186,11 +144,7 @@ describe("the module editor", () => {
   it("offers each status, then a stored value that no category matches", () => {
     expect(values("supported")).toEqual(["supported", "community-reviewed"]);
     expect(values("Supported")).toEqual(["supported", "community-reviewed"]);
-    expect(values("prereleased")).toEqual([
-      "supported",
-      "community-reviewed",
-      "prereleased",
-    ]);
+    expect(values("prereleased")).toEqual(["supported", "community-reviewed", "prereleased"]);
     expect(values("")).toEqual(["supported", "community-reviewed"]);
   });
 });
@@ -199,18 +153,10 @@ describe("status guide", () => {
   const site = { getPath: () => "/sites/store", getSession: () => ({}) };
 
   it("links to a page of the site that uses the statuses template", () => {
-    queryPages.mockReturnValueOnce([
-      { path: "/sites/store/home/module-statuses" },
-    ]);
-    expect(statusGuideUrl(site as never)).toBe(
-      "/cms/render/live/en/sites/store/home/module-statuses.html",
-    );
-    expect(queryPages.mock.lastCall?.[1]).toContain(
-      "ISDESCENDANTNODE(p, '/sites/store')",
-    );
-    expect(queryPages.mock.lastCall?.[1]).toContain(
-      "[j:templateName] = 'statuses'",
-    );
+    queryPages.mockReturnValueOnce([{ path: "/sites/store/home/module-statuses" }]);
+    expect(statusGuideUrl(site as never)).toBe("/cms/render/live/en/sites/store/home/module-statuses.html");
+    expect(queryPages.mock.lastCall?.[1]).toContain("ISDESCENDANTNODE(p, '/sites/store')");
+    expect(queryPages.mock.lastCall?.[1]).toContain("[j:templateName] = 'statuses'");
   });
 
   it("gives no link when the site has no such page", () => {
@@ -225,16 +171,11 @@ describe("status guide", () => {
       throw failure;
     });
     expect(statusGuideUrl(site as never)).toBeNull();
-    expect(warn).toHaveBeenCalledExactlyOnceWith(
-      expect.stringContaining("/sites/store"),
-      failure,
-    );
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("/sites/store"), failure);
     warn.mockRestore();
   });
 
   it("anchors each status by its lowercase value", () => {
-    expect(statusGuideAnchor("Community-Reviewed")).toBe(
-      "status-community-reviewed",
-    );
+    expect(statusGuideAnchor("Community-Reviewed")).toBe("status-community-reviewed");
   });
 });
