@@ -10,7 +10,7 @@ vi.mock("@jahia/javascript-modules-library", () => ({
   server: { render: { addCacheDependency } },
 }));
 
-const { editorStatuses, findForgeStatus, forgeStatuses, shownForgeStatus } = await import(
+const { definitionHtml, editorStatuses, findForgeStatus, forgeStatuses, shownForgeStatus } = await import(
   "../src/components/forge/forgeStatuses"
 );
 const { statusGuideUrl } = await import("../src/components/forge/statusGuide");
@@ -62,11 +62,10 @@ describe("forgeStatuses", () => {
     ]);
   });
 
-  it("keeps the lists of a rich-text definition, and removes a script", () => {
-    const listed = node("labs", { definition: "<p>Before:</p><ul><li>One</li></ul><script>alert(1)</script>" });
-    const [labs] = read(session([listed]));
-    expect(labs.definition).toContain("<ul><li>One</li></ul>");
-    expect(labs.definition).not.toContain("<script");
+  it("reads the definition as stored, and leaves its sanitizing to the status guide page", () => {
+    const stored = "<p>Before:</p><ul><li>One</li></ul><script>alert(1)</script>";
+    const [labs] = read(session([node("labs", { definition: stored })]));
+    expect(labs.definition).toBe(stored);
   });
 
   it.each([
@@ -113,6 +112,25 @@ describe("forgeStatuses", () => {
     expect(read(broken)).toEqual([]);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining(LIST), failure);
     warn.mockRestore();
+  });
+});
+
+describe("definitionHtml", () => {
+  it("keeps the paragraphs and the lists of a rich-text definition, and removes a script", () => {
+    const html = definitionHtml("<p>Before:</p><ul><li>One</li></ul><script>alert(1)</script>");
+    expect(html).toContain("<p>Before:</p>");
+    expect(html).toContain("<ul><li>One</li></ul>");
+    expect(html).not.toContain("<script");
+  });
+
+  it.each([
+    ["no definition", ""],
+    ["an empty paragraph", "<p></p>"],
+    ["a paragraph of a non-breaking space", "<p>&nbsp;</p>"],
+    ["blank lines", "<p> </p>\n<p>&#160;</p>"],
+    ["a script alone", "<script>alert(1)</script>"],
+  ])("gives no HTML for %s, so the page shows the short definition", (_case, definition) => {
+    expect(definitionHtml(definition)).toBe("");
   });
 });
 

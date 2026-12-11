@@ -65,8 +65,9 @@
                      administrators in jContent and listed in securityUpdates.json once their `published`
                      box is checked. -->
                 <security-advisories jcr:primaryType="jnt:contentFolder"/>
-                <!-- The module statuses (jahia-store jnt:forgeModuleStatus), in the order of the Status filter. A module
-                     stores the name of its status. The definition is rich text, shown on the Module statuses page. -->
+                <!-- The module statuses (jahia-store jnt:forgeModuleStatus), in the order of the module editor and of the
+                     Module statuses page. The Status filter sorts them by title. A module stores the name of its status.
+                     The definition is rich text, shown on the Module statuses page. -->
                 <module-statuses jcr:primaryType="jnt:forgeModuleStatusList">
                     <j:translation_en jcr:language="en"
                                       jcr:primaryType="jnt:translation"

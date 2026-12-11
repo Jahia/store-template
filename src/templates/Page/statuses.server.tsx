@@ -1,7 +1,7 @@
 import { Area, jahiaComponent } from "@jahia/javascript-modules-library";
 import { useTranslation } from "react-i18next";
 import { Layout } from "~/templates/Layout";
-import { forgeStatuses } from "~/components/forge/forgeStatuses";
+import { definitionHtml, forgeStatuses } from "~/components/forge/forgeStatuses";
 import { STATUS_GUIDE_TEMPLATE, statusGuideAnchor } from "~/components/forge/statusGuide";
 import styles from "./statuses.module.css";
 
@@ -25,21 +25,24 @@ jahiaComponent(
           <h1 className={styles.title}>{heading}</h1>
           <p className={styles.intro}>{t("statusGuide.intro")}</p>
           <dl className={styles.list}>
-            {statuses.map((status) => (
-              <div
-                key={status.value}
-                id={statusGuideAnchor(status.value)}
-                className={styles.item}
-                data-status-definition={status.value}
-              >
-                <dt className={styles.term}>{status.label}</dt>
-                {status.definition ? (
-                  <dd className={styles.definition} dangerouslySetInnerHTML={{ __html: status.definition }} />
-                ) : (
-                  <dd className={styles.definition}>{status.summary || t("statusGuide.noDefinition")}</dd>
-                )}
-              </div>
-            ))}
+            {statuses.map((status) => {
+              const html = definitionHtml(status.definition);
+              return (
+                <div
+                  key={status.value}
+                  id={statusGuideAnchor(status.value)}
+                  className={styles.item}
+                  data-status-definition={status.value}
+                >
+                  <dt className={styles.term}>{status.label}</dt>
+                  {html ? (
+                    <dd className={styles.definition} dangerouslySetInnerHTML={{ __html: html }} />
+                  ) : (
+                    <dd className={styles.definition}>{status.summary || t("statusGuide.noDefinition")}</dd>
+                  )}
+                </div>
+              );
+            })}
           </dl>
         </section>
         <Area name="main" />

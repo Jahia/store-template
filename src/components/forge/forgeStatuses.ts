@@ -16,13 +16,13 @@ export interface ForgeStatus {
   label: string;
   /** Shown on hover and keyboard focus of the status badge. */
   summary: string;
-  /** Shown on the status guide page: rich text, sanitized HTML. */
+  /** Shown on the status guide page: rich text as stored, which `definitionHtml` sanitizes. */
   definition: string;
 }
 
 /**
  * The module statuses of the store of the request, in their order. Empty when the store has no status list or it is
- * unreadable, as on a Jahia that runs a jahia-store older than 5.3.0.
+ * unreadable.
  */
 export function forgeStatuses(session: JCRSessionWrapper, renderContext: RenderContext): ForgeStatus[] {
   const listPath = `${renderContext.getSite().getPath()}/${FORGE_STATUS_LIST}`;
@@ -35,12 +35,23 @@ export function forgeStatuses(session: JCRSessionWrapper, renderContext: RenderC
         value: n.getName(),
         label: str(n, "jcr:title") || n.getName(),
         summary: str(n, "summary"),
-        definition: sanitizeHtml(str(n, "definition")),
+        definition: str(n, "definition"),
       }));
   } catch (error) {
     console.warn(`Cannot read the module statuses under ${listPath}`, error);
     return [];
   }
+}
+
+
+/**
+ * The sanitized HTML of a rich-text definition, or "" when it shows no text, such as the `<p>&nbsp;</p>` that an
+ * editor leaves in a cleared field.
+ */
+export function definitionHtml(definition: string): string {
+  const html = sanitizeHtml(definition);
+  const text = html.replace(/<[^>]*>/g, "").replace(/&nbsp;|&#160;|\u00a0/g, " ");
+  return text.trim() ? html : "";
 }
 
 /** Migrated 4.3.0 data can store a capitalized value ("Supported"), so the match ignores the case. */

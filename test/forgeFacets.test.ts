@@ -11,7 +11,6 @@ const { forgeCategoryOptions } = await import("../src/components/forge/forgeFace
 
 function child(name: string, title: string, type = "jnt:category") {
   return {
-    getPath: () => `/sites/systemsite/categories/${name}`,
     getIdentifier: () => `${name}-uuid`,
     getDisplayableName: () => title,
     isNodeType: (t: string) => t === type,
