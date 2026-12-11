@@ -62,7 +62,7 @@ describe("forgeStatuses", () => {
     ]);
   });
 
-  it("reads the definition as stored, and leaves its sanitizing to the status guide page", () => {
+  it("reads the definition as stored, with no sanitizing", () => {
     const stored = "<p>Before:</p><ul><li>One</li></ul><script>alert(1)</script>";
     const [labs] = read(session([node("labs", { definition: stored })]));
     expect(labs.definition).toBe(stored);
