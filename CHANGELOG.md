@@ -21,8 +21,7 @@ existing store. The template set declares the dependency `jahia-store=[5.3,6)`.
   store gets a *Module statuses* page on it. The Status filter links to that page with *What the statuses
   mean*. On a module page, the status badge shows a one-sentence definition on hover and keyboard focus,
   and links to the full definition. An existing store gets the link and the badge link once an
-  administrator creates a page on that template. The definitions are the *Short definition* and
-  *Definition* fields of each status. The definition is rich text, so it can hold lists.
+  administrator creates a page on that template.
 - **Reviewed medal.** The status badge of a Community (reviewed) module has an accent color and a medal
   icon, on the module card and on the module page.
 
