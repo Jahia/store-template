@@ -37,10 +37,16 @@ function render(children: unknown[]) {
   return renderToStaticMarkup(createElement(() => page.render?.({}, context)));
 }
 
-const definitionOf = (html: string, value: string) =>
-  new RegExp(`data-status-definition="${value}"><dt[^>]*>[^<]*</dt><dd[^>]*>(.*?)</dd></div>`).exec(html)?.[1];
+const itemOf = (html: string, value: string) =>
+  new RegExp(`<div[^>]*data-status-definition="${value}"[^>]*><dt[^>]*>([\\s\\S]*?)</dt><dd[^>]*>([\\s\\S]*?)</dd></div>`).exec(html);
+const definitionOf = (html: string, value: string) => itemOf(html, value)?.[2];
 
 describe("the status guide page", () => {
+  it("names each status by its title in the store", () => {
+    const html = render([status("labs", { "jcr:title": "Labs (beta)", summary: "A proof of concept." })]);
+    expect(itemOf(html, "labs")?.[1]).toBe("Labs (beta)");
+  });
+
   it("renders a rich-text definition with its lists, and without its script", () => {
     const html = render([
       status("labs", { definition: "<p>Before:</p><ul><li>One</li></ul><script>alert(1)</script>" }),
