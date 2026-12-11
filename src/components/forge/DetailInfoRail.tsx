@@ -9,7 +9,8 @@ function isHttpUrl(url: string): boolean {
 interface DetailInfoRailProps {
   moduleId: string;
   groupId: string;
-  status: string;
+  /** The label of the module status, or "" to omit the row. */
+  statusLabel?: string;
   categoryNames: string[];
   author: string;
   authorURL: string;
@@ -29,7 +30,7 @@ interface DetailInfoRailProps {
 export function DetailInfoRail({
   moduleId,
   groupId,
-  status,
+  statusLabel,
   categoryNames,
   author,
   authorURL,
@@ -51,10 +52,10 @@ export function DetailInfoRail({
             <dd>{groupId}</dd>
           </>
         )}
-        {status && (
+        {statusLabel && (
           <>
             <dt>{t("detail.meta.status")}</dt>
-            <dd className={styles.metaStatus}>{status}</dd>
+            <dd>{statusLabel}</dd>
           </>
         )}
         {categoryNames.length > 0 && (

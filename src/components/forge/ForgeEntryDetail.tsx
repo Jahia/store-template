@@ -20,6 +20,10 @@ import {
 } from "./versions";
 import { forgeDependencyGraph } from "./dependencies";
 import { forgeCategoryOptions } from "./forgeFacets";
+import { editorStatuses, findForgeStatus, forgeStatuses, shownForgeStatus } from "./forgeStatuses";
+import StatusTooltipDismiss from "./StatusTooltipDismiss.client";
+import { statusGuideAnchor, statusGuideUrl } from "./statusGuide";
+import { ReviewedMedal } from "./ReviewedMedal";
 import { buildEditorLabels } from "./editorLabels";
 import Lightbox from "./Lightbox.client";
 import ModuleEditor from "./ModuleEditor.client";
@@ -47,13 +51,6 @@ function panelProps(id: string, defaultTab: string) {
     hidden: id !== defaultTab,
   };
 }
-
-/**
- * Module status values offered in the editor — a deliberate subset of the
- * `jmix:forgeElement` `status` choicelist: `prereleased` is intentionally omitted
- * from the UI (the CND still permits it for existing/migrated data).
- */
-const STATUS_OPTIONS = ["community", "labs", "supported", "legacy"];
 
 /** Allowed author-display modes (jnt:forgeModule/Package `authorNameDisplayedAs` choicelist). */
 const AUTHOR_DISPLAY_OPTIONS = ["username", "fullName", "organisation"];
@@ -123,6 +120,9 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
     error: t("publish.module.error"),
   };
 
+  const statuses = forgeStatuses(node.getSession(), renderContext);
+  const storedStatus = str(node, "status");
+  const statusChoices = editorStatuses(statuses, storedStatus);
   const EDITOR_LABELS = buildEditorLabels(t);
 
   const title = str(node, "jcr:title") || node.getName();
@@ -131,7 +131,13 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const description = sanitizeHtml(str(node, "description"));
   const license = sanitizeHtml(str(node, "license"));
   const codeRepository = str(node, "codeRepository");
-  const status = str(node, "status");
+  const shown = storedStatus ? shownForgeStatus(statuses, storedStatus) : undefined;
+  const status = shown?.value;
+  const statusLabel = shown?.label;
+  const statusSummary = shown?.summary;
+  // The guide defines only the statuses of the store, so a value that none matches gets no link.
+  const statusGuide = findForgeStatus(statuses, storedStatus) ? statusGuideUrl(renderContext.getSite()) : null;
+  const StatusBadge = statusGuide ? "a" : "span";
   const icon = forgeIconUrl(node);
   const shots = screenshotItems(node);
   const screenshotsPath = childPath(node, "screenshots");
@@ -139,7 +145,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const { provider: videoProvider, identifier: videoId } = videoSettings(videoNode);
   const canEdit = node.hasPermission("jcr:write");
   // Owners manage drafts from this list; everyone else only ever sees released
-  // versions - mirrors the module-level published gate above (line 85).
+  // versions - mirrors the module-level published gate above.
   const versions = sortedVersionNodes(node).filter((v) => canEdit || bool(v, "published"));
   const language = currentResource.getLocale().getLanguage();
   const published = bool(node, "published");
@@ -153,11 +159,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const session = node.getSession();
   const uploadActionUrl = canEdit ? createEntryActionUrl(session, repoPath) : null;
 
-  // Metadata (editable by owners; shown to everyone in the Information panel).
-  // Resolve the editor's category choices from the SAME source as the storefront
-  // facet rail + the admin UI: the per-site OSGi forge config's root category
-  // (not the legacy JCR `rootCategory` property, which the settings migration left
-  // unset — that mismatch is why the editor showed "no categories configured").
+  // Not the legacy rootCategory property, which the settings migration left unset.
   const categoryOptions = forgeCategoryOptions(renderContext.getSite().getSiteKey(), session);
   const categoryValue = strValues(node, "j:defaultCategory");
   const categoryNames = forgeCategoryNames(node);
@@ -207,10 +209,25 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
           <h1 className={styles.title}>{title}</h1>
           <div className={styles.badges}>
             {status && (
-              <span className={clsx(styles.badge, styles.status)} data-status={status}>
-                {status}
+              <StatusBadge
+                className={clsx(styles.badge, styles.status, statusGuide && styles.statusLink)}
+                href={statusGuide ? `${statusGuide}#${statusGuideAnchor(status)}` : undefined}
+                data-status={status}
+                data-tooltip={statusSummary || undefined}
+                aria-describedby={statusSummary ? "detail-status-summary" : undefined}
+                tabIndex={!statusGuide && statusSummary ? 0 : undefined}
+              >
+                <ReviewedMedal status={status} />
+                {statusLabel}
+              </StatusBadge>
+            )}
+            {/* The tooltip text, as the accessible description of the badge. */}
+            {statusSummary && (
+              <span id="detail-status-summary" hidden>
+                {statusSummary}
               </span>
             )}
+            {statusSummary && <Island component={StatusTooltipDismiss} />}
           </div>
         </div>
         {/* Top-right corner: the latest-version download CTA + the "Versions" popup trigger. */}
@@ -254,8 +271,8 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
                 authorURL: str(node, "authorURL"),
                 codeRepository,
               },
-              status,
-              statusOptions: STATUS_OPTIONS,
+              status: status ?? "",
+              statusOptions: statusChoices.map((s) => ({ value: s.value, label: s.label })),
               authorDisplay: str(node, "authorNameDisplayedAs") || "username",
               authorDisplayOptions: AUTHOR_DISPLAY_OPTIONS,
               categoryOptions,
@@ -276,7 +293,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
         <DetailInfoRail
           moduleId={moduleId}
           groupId={groupId}
-          status={status}
+          statusLabel={statusLabel}
           categoryNames={categoryNames}
           author={author}
           authorURL={authorURL}

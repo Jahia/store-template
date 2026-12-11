@@ -52,6 +52,12 @@
       "name": "Nom (A–Z)"
     }
   },
+  "statusGuide": {
+    "link": "Signification des statuts",
+    "title": "Statuts des modules",
+    "intro": "Chaque module du store a un statut. Le statut indique qui développe le module, et si Jahia le supporte.",
+    "noDefinition": "Ce statut n'a pas encore de définition."
+  },
   "modulesList": {
     "empty": "Aucun module publié pour le moment.",
     "showingCount": "Affichage de {{shown}} module(s) sur {{total}}",
@@ -195,6 +201,7 @@
     },
     "metadata": {
       "status": "Statut",
+      "statusNone": "Choisissez un statut…",
       "category": "Catégorie",
       "noCategories": "Aucune catégorie n'est encore configurée pour ce store.",
       "categoryAdd": "Ajouter une catégorie…",

@@ -1,6 +1,6 @@
 {
   "name": "jahia-store-template",
-  "version": "5.1.2-SNAPSHOT",
+  "version": "5.2.0-SNAPSHOT",
   "license": "Apache-2.0",
   "type": "module",
   "description": "Jahia Store Template - JavaScript module (SSR React via javascript-modules-engine).",
@@ -44,7 +44,7 @@
   "jahia": {
     "required-version": "8.2.0.0",
     "module-type": "templatesSet",
-    "module-dependencies": "default,javascript-modules-engine=[1.1,2),jahia-store,search",
+    "module-dependencies": "default,javascript-modules-engine=[1.1,2),jahia-store=[5.3,6),search",
     "static-resources": "/dist/assets,/dist/client,/icons,/images",
     "server": "dist/server/index.js",
     "maven": {

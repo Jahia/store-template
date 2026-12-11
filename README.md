@@ -57,9 +57,10 @@ Jahia caches every rendered fragment under a key that includes the viewer's
 permissions but **not** their identity, so two users holding the same role are
 served the same cached HTML. Anything this template renders that varies per
 *user* rather than per *permission* must therefore say so explicitly, with
-`properties: { "cache.perUser": "true" }` on the template or view. Two components
-do: the `jnt:page` `default` template (its header shows the viewer's own
-username) and the My-modules list (its rows are selected on `jcr:createdBy`).
+`properties: { "cache.perUser": "true" }` on the template or view. These components
+do: the `jnt:page` `default` and `statuses` templates and the module and package pages
+(`DETAIL_CACHE_PROPERTIES`), whose header shows the viewer's own username, and the
+My-modules list (its rows are selected on `jcr:createdBy`).
 
 This is not a performance detail - getting it wrong discloses one user's data to
 another, which is what [GHSA-g6wp-ghxm-mx76](https://github.com/Jahia/store-template/security/advisories/GHSA-g6wp-ghxm-mx76)

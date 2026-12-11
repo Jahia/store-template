@@ -170,7 +170,10 @@ footer), `[data-version-delete-scope]`/`[data-version-delete-ready]`,
 (owner upload-new-version form in the detail Versions tab), the shared global
 `.store-btn` button classes (incl. `.store-btn--danger`),
 `[data-detail-tabs-ready]`, `[role="tab"]`/`[data-detail-panel]`,
-`#forge-url`/`#forge-id`/`#forge-user`, and `[data-account-name]` (the header
+`#forge-url`/`#forge-id`/`#forge-user`, the module statuses (`[data-status]` with its
+`data-tooltip`, `#detail-status-summary`, `[data-status-guide-link]` of the Status filter,
+`[data-status-guide]`/`[data-status-definition]` and the `#status-<value>` anchors of the
+status guide page), and `[data-account-name]` (the header
 account-name span - spec 25 asserts *which* username a cached page carries, so
 `[data-account-toggle]` alone is not enough).
 
@@ -229,5 +232,7 @@ regress them. Verified against an axe-core / EqualWeb audit.
 - Components PascalCase; hooks `use*`; client islands end in `.client.tsx`;
   server views in `*.server.tsx`.
 - Keep files focused (< ~400 lines). Immutable updates. Handle errors explicitly
-  (no swallowed catches; no `console.*` in production code).
+  (no swallowed catches; no `console.*` in production code, except a `console.warn` in
+  server-side code, a view or a helper that it calls, that logs a read failure before it falls
+  back to a default).
 - **Do not break the `moduleList.json` contract** consumed by `jahia-store`.

@@ -161,11 +161,19 @@
   font-weight: 600;
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
-  text-transform: capitalize;
 }
 .status {
   background: var(--color-surface-2);
   color: var(--color-text-muted);
+}
+
+/* A reviewed module: an accent badge with a medal before its label. */
+.status[data-status="community-reviewed"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--color-accent-soft);
+  color: #0c3f87; /* AAA on the soft-blue chip */
 }
 
 .author {

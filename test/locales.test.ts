@@ -12,6 +12,7 @@ const locales = readdirSync(LOCALES_DIR)
       chrome?: { language?: { choose?: string } };
       editor?: { icon?: { svgHtmlRefused?: string; invalidType?: string } };
       screenshots?: { svgHtmlRefused?: string; invalidType?: string };
+      statusGuide?: Record<string, string>;
     },
   }));
 
@@ -45,6 +46,12 @@ describe("locales", () => {
   it.each(locales)("$file: the generic invalid-type messages list the accepted formats", ({ messages }) => {
     for (const label of [messages.editor?.icon?.invalidType, messages.screenshots?.invalidType]) {
       expect(label).toMatch(/PNG.*JPEG.*GIF.*WebP/);
+    }
+  });
+
+  it.each(locales)("$file: holds the texts of the status guide page", ({ messages }) => {
+    for (const key of ["link", "title", "intro"]) {
+      expect(messages.statusGuide?.[key], `statusGuide.${key}`).toMatch(/\S/);
     }
   });
 });

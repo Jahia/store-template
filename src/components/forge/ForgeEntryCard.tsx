@@ -1,4 +1,6 @@
 import clsx from "clsx";
+import type { ForgeStatus } from "./forgeStatuses";
+import { ReviewedMedal } from "./ReviewedMedal";
 import styles from "./forge.module.css";
 
 export interface ForgeEntryCardProps {
@@ -6,7 +8,7 @@ export interface ForgeEntryCardProps {
   excerpt: string;
   iconUrl: string | null;
   detailUrl: string;
-  status?: string;
+  status?: ForgeStatus;
   /** Developer/author shown on the card foot. */
   author?: string;
   /** Category display names - drives the storefront's category facet filter. */
@@ -33,7 +35,7 @@ export function ForgeEntryCard({
       className={styles.card}
       href={detailUrl}
       data-forge-card=""
-      data-status={status || ""}
+      data-status={status?.value ?? ""}
       data-title={title.toLowerCase()}
       data-categories={categories.join("|")}
     >
@@ -53,8 +55,9 @@ export function ForgeEntryCard({
         <div className={styles.cardFoot}>
           <div className={styles.badges}>
             {status && (
-              <span className={clsx(styles.badge, styles.status)} data-status={status}>
-                {status}
+              <span className={clsx(styles.badge, styles.status)} data-status={status.value}>
+                <ReviewedMedal status={status.value} />
+                {status.label}
               </span>
             )}
           </div>

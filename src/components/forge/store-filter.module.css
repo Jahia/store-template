@@ -90,13 +90,22 @@
   box-shadow: var(--ring);
   border-radius: 4px;
 }
-.facetStatus {
-  text-transform: capitalize;
-}
 
 /* No-JS fallback "Apply filters" button (rendered only inside <noscript>). With JS,
    filters auto-submit on change via the FilterAutoSubmit island, so this never shows. */
 .apply {
   margin-top: 0.25rem;
   width: 100%;
+}
+
+/* "What the statuses mean": the link under the Status facet to the page that defines each status. */
+.guideLink {
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.guideLink:hover {
+  color: var(--color-accent-hover);
 }
