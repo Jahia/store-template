@@ -19,7 +19,7 @@ existing store. The template set declares the dependency `jahia-store=[5.3,6)`.
   the storefront offers it as a Status filter.
 - **Status definitions.** A new page template, *Store page (module statuses)*, defines each status. A new
   store gets a *Module statuses* page on it. The Status filter links to that page with *What the statuses
-  mean*. On a module page, the status badge shows a one-sentence definition on hover and keyboard focus,
+  mean*. On a module page, the status badge shows the short definition of its status on hover and keyboard focus,
   and links to the full definition. An existing store gets the link and the badge link once an
   administrator creates a page on that template.
 - **Reviewed medal.** The status badge of a Community (reviewed) module has an accent color and a medal

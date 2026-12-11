@@ -26,7 +26,12 @@ describe("forgeCategoryOptions", () => {
         child("seo", "SEO"),
       ],
     };
-    const session = { getNodeByIdentifier: () => root };
+    const session = {
+      getNodeByIdentifier: (id: string) => {
+        if (id !== "root-uuid") throw new Error(`unexpected read of ${id}`);
+        return root;
+      },
+    };
     expect(forgeCategoryOptions("store", session as never).map((o) => o.name)).toEqual(["SEO", "Widgets"]);
   });
 

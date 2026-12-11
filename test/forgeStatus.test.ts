@@ -191,9 +191,12 @@ describe("status guide", () => {
     expect(queryPages.mock.lastCall?.[1]).toContain("[j:templateName] = 'statuses'");
   });
 
-  it("gives no link when the site has no such page", () => {
+  it("gives no link, and logs nothing, when the site has no such page", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     queryPages.mockReturnValueOnce([]);
     expect(statusGuideUrl(site as never)).toBeNull();
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
   });
 
   it("gives no link, and logs why, when the query fails", () => {
