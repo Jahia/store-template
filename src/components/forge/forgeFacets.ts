@@ -1,7 +1,6 @@
 import { getChildNodes } from "@jahia/javascript-modules-library";
-import type { JCRNodeWrapper, JCRSessionWrapper } from "org.jahia.services.content";
+import type { JCRSessionWrapper } from "org.jahia.services.content";
 import { forgeRootCategoryUuid } from "./forgeBranding";
-import { FORGE_STATUS_ROOT } from "./forgeStatuses";
 
 export interface ForgeCategoryOption {
   uuid: string;
@@ -18,9 +17,7 @@ export function forgeCategoryOptions(
   const options: ForgeCategoryOption[] = [];
   try {
     const root = session.getNodeByIdentifier(rootUuid);
-    // jahia-store keeps the module statuses out of a store's categories.
-    const isCategory = (n: JCRNodeWrapper) => n.isNodeType("jnt:category") && n.getPath() !== FORGE_STATUS_ROOT;
-    for (const c of getChildNodes(root, 200, 0, isCategory)) {
+    for (const c of getChildNodes(root, 200, 0, (n) => n.isNodeType("jnt:category"))) {
       options.push({ uuid: c.getIdentifier(), name: c.getDisplayableName() });
     }
   } catch (error) {

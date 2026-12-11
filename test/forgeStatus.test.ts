@@ -10,12 +10,14 @@ vi.mock("@jahia/javascript-modules-library", () => ({
   server: { render: { addCacheDependency } },
 }));
 
-const { FORGE_STATUS_ROOT, editorStatuses, findForgeStatus, forgeStatuses, shownForgeStatus } = await import(
+const { editorStatuses, findForgeStatus, forgeStatuses, shownForgeStatus } = await import(
   "../src/components/forge/forgeStatuses"
 );
 const { statusGuideUrl } = await import("../src/components/forge/statusGuide");
 
-function node(name: string, props: Record<string, string>, types: string[] = ["jnt:category"]) {
+const LIST = "/sites/store/contents/module-statuses";
+
+function node(name: string, props: Record<string, string>, types: string[] = ["jnt:forgeModuleStatus"]) {
   return {
     getName: () => name,
     isNodeType: (type: string) => types.includes(type),
@@ -26,15 +28,15 @@ function node(name: string, props: Record<string, string>, types: string[] = ["j
 
 function session(children: unknown[] | null) {
   return {
-    nodeExists: (path: string) => children !== null && path === FORGE_STATUS_ROOT,
+    nodeExists: (path: string) => children !== null && path === LIST,
     getNode: (path: string) => {
-      if (path !== FORGE_STATUS_ROOT) throw new Error(`unexpected read of ${path}`);
+      if (path !== LIST) throw new Error(`unexpected read of ${path}`);
       return { children };
     },
   };
 }
 
-const renderContext = {};
+const renderContext = { getSite: () => ({ getPath: () => "/sites/store" }) };
 
 function read(fakeSession: unknown) {
   return forgeStatuses(fakeSession as never, renderContext as never);
@@ -48,7 +50,7 @@ const supported = node("supported", {
 const reviewed = node("community-reviewed", { "jcr:title": "Community (reviewed)" });
 
 describe("forgeStatuses", () => {
-  it("reads the status categories in order, with their texts", () => {
+  it("reads the statuses of the store in order, with their texts", () => {
     expect(read(session([supported, reviewed]))).toEqual([
       {
         value: "supported",
@@ -60,14 +62,21 @@ describe("forgeStatuses", () => {
     ]);
   });
 
+  it("keeps the lists of a rich-text definition, and removes a script", () => {
+    const listed = node("labs", { definition: "<p>Before:</p><ul><li>One</li></ul><script>alert(1)</script>" });
+    const [labs] = read(session([listed]));
+    expect(labs.definition).toContain("<ul><li>One</li></ul>");
+    expect(labs.definition).not.toContain("<script");
+  });
+
   it.each([
     ["exists", [supported]],
     ["is missing", null],
-  ])("makes the fragment depend on the status categories when the category %s", (_case, children) => {
+  ])("makes the fragment depend on the status list of the store when the list %s", (_case, children) => {
     addCacheDependency.mockClear();
     read(session(children));
     expect(addCacheDependency).toHaveBeenCalledWith(
-      { flushOnPathMatchingRegexp: "/sites/systemsite/categories/module-statuses.*" },
+      { flushOnPathMatchingRegexp: "/sites/store/contents/module-statuses.*" },
       renderContext,
     );
   });
@@ -77,23 +86,23 @@ describe("forgeStatuses", () => {
     expect(read(session(many))).toHaveLength(50);
   });
 
-  it("labels a category with no title by its name", () => {
+  it("labels a status with no title by its name", () => {
     expect(read(session([node("labs", {})]))[0].label).toBe("labs");
   });
 
-  it("skips a child that is not a category", () => {
+  it("skips a child that is not a module status", () => {
     const other = node("notes", {}, ["jnt:text"]);
     expect(read(session([other, supported])).map((s) => s.value)).toEqual(["supported"]);
   });
 
-  it("gives no status, and logs nothing, when the status category is missing", () => {
+  it("gives no status, and logs nothing, when the store has no status list", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     expect(read(session(null))).toEqual([]);
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
   });
 
-  it("gives no status, and logs why, when the categories cannot be read", () => {
+  it("gives no status, and logs why, when the statuses cannot be read", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const failure = new Error("no access");
     const broken = {
@@ -102,7 +111,7 @@ describe("forgeStatuses", () => {
       },
     };
     expect(read(broken)).toEqual([]);
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining(FORGE_STATUS_ROOT), failure);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(LIST), failure);
     warn.mockRestore();
   });
 });
@@ -110,16 +119,16 @@ describe("forgeStatuses", () => {
 describe("shownForgeStatus", () => {
   const statuses = read(session([supported, reviewed]));
 
-  it("shows the category of a stored status", () => {
+  it("shows the status node of a stored status", () => {
     expect(shownForgeStatus(statuses, "community-reviewed").label).toBe("Community (reviewed)");
   });
 
-  it("finds the category of a capitalized value, as migrated data stores it", () => {
+  it("finds the status of a capitalized value, as migrated data stores it", () => {
     expect(findForgeStatus(statuses, "Supported")?.summary).toBe("Officially supported by Jahia.");
     expect(shownForgeStatus(statuses, "Supported").value).toBe("supported");
   });
 
-  it("shows a value with no category with its first letter in upper case, and no texts", () => {
+  it("shows a value with no status node with its first letter in upper case, and no texts", () => {
     expect(shownForgeStatus(statuses, "prereleased")).toEqual({
       value: "prereleased",
       label: "Prereleased",
@@ -138,7 +147,7 @@ describe("the module editor", () => {
 
   const values = (stored: string) => editorStatuses(statuses, stored).map((s) => s.value);
 
-  it("labels each status choice with the title of its category, and a stored value as the badge shows it", () => {
+  it("labels each status choice with the title of its status node, and a stored value as the badge shows it", () => {
     expect(editorStatuses(statuses, "prereleased").map((s) => s.label)).toEqual([
       "Supported",
       "Community (reviewed)",
@@ -146,7 +155,7 @@ describe("the module editor", () => {
     ]);
   });
 
-  it("offers each status, then a stored value that no category matches", () => {
+  it("offers each status, then a stored value that no status node matches", () => {
     expect(values("supported")).toEqual(["supported", "community-reviewed"]);
     expect(values("Supported")).toEqual(["supported", "community-reviewed"]);
     expect(values("prereleased")).toEqual(["supported", "community-reviewed", "prereleased"]);

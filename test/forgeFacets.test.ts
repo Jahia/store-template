@@ -19,11 +19,10 @@ function child(name: string, title: string, type = "jnt:category") {
 }
 
 describe("forgeCategoryOptions", () => {
-  it("offers each category of a store rooted at the shared tree, except the module statuses", () => {
+  it("offers each category of the root category, sorted by title", () => {
     const root = {
       children: [
         child("widgets", "Widgets"),
-        child("module-statuses", "Module statuses"),
         child("notes", "Notes", "jnt:contentList"),
         child("seo", "SEO"),
       ],

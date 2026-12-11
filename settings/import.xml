@@ -7,6 +7,7 @@
     - a "Module statuses" page that defines each module status
     - a modules-repository folder where uploaded modules are created
     - a security-advisories folder for the security advisories (jahia-store 5.2.0+)
+    - the module statuses, with their texts (jahia-store 5.3.0+)
   Store administration (Settings / Categories / Roles) lives in the Jahia site
   administration (jContent), provided by the jahia-store module - not in-site.
 -->
@@ -64,6 +65,88 @@
                      administrators in jContent and listed in securityUpdates.json once their `published`
                      box is checked. -->
                 <security-advisories jcr:primaryType="jnt:contentFolder"/>
+                <!-- The module statuses (jahia-store jnt:forgeModuleStatus), in the order of the Status filter. A module
+                     stores the name of its status. The definition is rich text, shown on the Module statuses page. -->
+                <module-statuses jcr:primaryType="jnt:forgeModuleStatusList">
+                    <j:translation_en jcr:language="en"
+                                      jcr:primaryType="jnt:translation"
+                                      jcr:mixinTypes="mix:title"
+                                      jcr:title="Module statuses"/>
+                    <j:translation_fr jcr:language="fr"
+                                      jcr:primaryType="jnt:translation"
+                                      jcr:mixinTypes="mix:title"
+                                      jcr:title="Statuts des modules"/>
+                    <community jcr:primaryType="jnt:forgeModuleStatus">
+                        <j:translation_en jcr:language="en"
+                                          jcr:primaryType="jnt:translation"
+                                          jcr:mixinTypes="mix:title"
+                                          jcr:title="Community"
+                                          summary="Contributed by a Jahian or a community member. Jahia does not check its quality or support it."
+                                          definition="&lt;p&gt;Contributed by a Jahian or by an external member of the community. Jahia does not check its quality and does not support it.&lt;/p&gt;"/>
+                        <j:translation_fr jcr:language="fr"
+                                          jcr:primaryType="jnt:translation"
+                                          jcr:mixinTypes="mix:title"
+                                          jcr:title="Community"
+                                          summary="Proposé par un Jahien ou un membre de la communauté. Jahia ne contrôle pas sa qualité et ne le supporte pas."
+                                          definition="&lt;p&gt;Proposé par un Jahien ou par un membre externe de la communauté. Jahia ne contrôle pas sa qualité et ne le supporte pas.&lt;/p&gt;"/>
+                    </community>
+                    <community-reviewed jcr:primaryType="jnt:forgeModuleStatus">
+                        <j:translation_en jcr:language="en"
+                                          jcr:primaryType="jnt:translation"
+                                          jcr:mixinTypes="mix:title"
+                                          jcr:title="Community (reviewed)"
+                                          summary="Reviewed by Jahia and safe to use in production. An active maintainer fixes issues on a best-effort basis. Not covered by Jahia Support."
+                                          definition="&lt;p&gt;A community module that Jahia has reviewed against the standards of its own modules, and that is safe to use in production. Jahia Support does not cover it, but an active maintainer answers issues on its GitHub repository on a best-effort basis.&lt;/p&gt;&lt;p&gt;Before a module gets this status:&lt;/p&gt;&lt;ul&gt;&lt;li&gt;A Jahia designer and product manager review its interface, which uses Moonstone, the Jahia Design System.&lt;/li&gt;&lt;li&gt;The module is available in English, French and German.&lt;/li&gt;&lt;li&gt;The module is tested on a website with 10,000 pages.&lt;/li&gt;&lt;li&gt;Automated Cypress tests check its features at every change.&lt;/li&gt;&lt;li&gt;It passes the Jahia security scan, the Jahia code quality checks in SonarQube, and the Jahia front-end and code review standards.&lt;/li&gt;&lt;li&gt;Its store page has a description and screenshots.&lt;/li&gt;&lt;/ul&gt;"/>
+                        <j:translation_fr jcr:language="fr"
+                                          jcr:primaryType="jnt:translation"
+                                          jcr:mixinTypes="mix:title"
+                                          jcr:title="Community (reviewed)"
+                                          summary="Revu par Jahia et utilisable en production en toute sécurité. Un mainteneur actif corrige les problèmes au mieux. Non couvert par le support Jahia."
+                                          definition="&lt;p&gt;Module de la communauté que Jahia a revu selon les standards de ses propres modules, et utilisable en production en toute sécurité. Le support Jahia ne le couvre pas, mais un mainteneur actif répond au mieux aux tickets ouverts sur son dépôt GitHub.&lt;/p&gt;&lt;p&gt;Avant qu'un module obtienne ce statut :&lt;/p&gt;&lt;ul&gt;&lt;li&gt;Un designer et un product manager de Jahia revoient son interface, qui utilise Moonstone, le design system de Jahia.&lt;/li&gt;&lt;li&gt;Le module est disponible en anglais, en français et en allemand.&lt;/li&gt;&lt;li&gt;Le module est testé sur un site de 10 000 pages.&lt;/li&gt;&lt;li&gt;Des tests Cypress automatisés vérifient ses fonctionnalités à chaque modification.&lt;/li&gt;&lt;li&gt;Il passe le scan de sécurité de Jahia, les contrôles de qualité de code Jahia dans SonarQube, ainsi que les standards front-end et de revue de code de Jahia.&lt;/li&gt;&lt;li&gt;Sa page sur le store présente une description et des captures d'écran.&lt;/li&gt;&lt;/ul&gt;"/>
+                    </community-reviewed>
+                    <labs jcr:primaryType="jnt:forgeModuleStatus">
+                        <j:translation_en jcr:language="en"
+                                          jcr:primaryType="jnt:translation"
+                                          jcr:mixinTypes="mix:title"
+                                          jcr:title="Labs"
+                                          summary="A Jahia proof of concept, released to gauge interest. Not supported, not for production."
+                                          definition="&lt;p&gt;Usually comes from a proof of concept. Jahia releases it to gauge interest in its features, so it can be incomplete. Jahia does not support it and does not recommend it for production use.&lt;/p&gt;"/>
+                        <j:translation_fr jcr:language="fr"
+                                          jcr:primaryType="jnt:translation"
+                                          jcr:mixinTypes="mix:title"
+                                          jcr:title="Labs"
+                                          summary="Preuve de concept de Jahia, publiée pour mesurer l'intérêt. Non supporté, déconseillé en production."
+                                          definition="&lt;p&gt;Vient le plus souvent d'une preuve de concept. Jahia le publie pour mesurer l'intérêt pour ses fonctionnalités, donc il peut être incomplet. Jahia ne le supporte pas et ne le recommande pas pour la production.&lt;/p&gt;"/>
+                    </labs>
+                    <supported jcr:primaryType="jnt:forgeModuleStatus">
+                        <j:translation_en jcr:language="en"
+                                          jcr:primaryType="jnt:translation"
+                                          jcr:mixinTypes="mix:title"
+                                          jcr:title="Supported"
+                                          summary="Officially supported by Jahia. The support team helps you with any issue."
+                                          definition="&lt;p&gt;Built by the Jahia engineering team and officially supported by Jahia. If you have an issue with the module, the Jahia support team helps you.&lt;/p&gt;"/>
+                        <j:translation_fr jcr:language="fr"
+                                          jcr:primaryType="jnt:translation"
+                                          jcr:mixinTypes="mix:title"
+                                          jcr:title="Supported"
+                                          summary="Supporté officiellement par Jahia. L'équipe support vous aide en cas de problème."
+                                          definition="&lt;p&gt;Développé par l'équipe d'ingénierie de Jahia et supporté officiellement par Jahia. En cas de problème avec le module, l'équipe support de Jahia vous aide.&lt;/p&gt;"/>
+                    </supported>
+                    <legacy jcr:primaryType="jnt:forgeModuleStatus">
+                        <j:translation_en jcr:language="en"
+                                          jcr:primaryType="jnt:translation"
+                                          jcr:mixinTypes="mix:title"
+                                          jcr:title="Legacy"
+                                          summary="Its source repository is archived. The module stays available, with no new development."
+                                          definition="&lt;p&gt;Its source repository is archived, so the module gets no new development. The module stays available in the store, and you can still fork its repository.&lt;/p&gt;"/>
+                        <j:translation_fr jcr:language="fr"
+                                          jcr:primaryType="jnt:translation"
+                                          jcr:mixinTypes="mix:title"
+                                          jcr:title="Legacy"
+                                          summary="Son dépôt de code est archivé. Le module reste disponible, sans nouveau développement."
+                                          definition="&lt;p&gt;Son dépôt de code est archivé, donc le module ne reçoit plus de développement. Il reste disponible dans le store, et vous pouvez toujours forker son dépôt.&lt;/p&gt;"/>
+                    </legacy>
+                </module-statuses>
             </contents>
         </jahia-store-template>
     </modules>

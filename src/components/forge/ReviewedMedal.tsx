@@ -1,6 +1,6 @@
 export const REVIEWED_STATUS = "community-reviewed";
 
-/** The medal before the label of the status badge of a reviewed module; `status` is the category name. */
+/** The medal before the label of the status badge of a reviewed module; `status` is the name of the status node. */
 export function ReviewedMedal({ status }: Readonly<{ status: string }>): JSX.Element | null {
   if (status !== REVIEWED_STATUS) return null;
   return (

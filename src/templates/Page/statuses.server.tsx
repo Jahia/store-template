@@ -5,7 +5,7 @@ import { forgeStatuses } from "~/components/forge/forgeStatuses";
 import { STATUS_GUIDE_TEMPLATE, statusGuideAnchor } from "~/components/forge/statusGuide";
 import styles from "./statuses.module.css";
 
-/** Page template that defines each module status, in the order of the status categories. */
+/** Page template that defines each module status, in the order of the status list of the store. */
 jahiaComponent(
   {
     nodeType: "jnt:page",
@@ -33,7 +33,11 @@ jahiaComponent(
                 data-status-definition={status.value}
               >
                 <dt className={styles.term}>{status.label}</dt>
-                <dd className={styles.definition}>{status.definition || status.summary || t("statusGuide.noDefinition")}</dd>
+                {status.definition ? (
+                  <dd className={styles.definition} dangerouslySetInnerHTML={{ __html: status.definition }} />
+                ) : (
+                  <dd className={styles.definition}>{status.summary || t("statusGuide.noDefinition")}</dd>
+                )}
               </div>
             ))}
           </dl>

@@ -135,7 +135,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const status = shown?.value;
   const statusLabel = shown?.label;
   const statusSummary = shown?.summary;
-  // The guide defines only the categories, so a value that none matches gets no link.
+  // The guide defines only the statuses of the store, so a value that none matches gets no link.
   const statusGuide = findForgeStatus(statuses, storedStatus) ? statusGuideUrl(renderContext.getSite()) : null;
   const StatusBadge = statusGuide ? "a" : "span";
   const icon = forgeIconUrl(node);

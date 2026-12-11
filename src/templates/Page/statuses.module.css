@@ -45,3 +45,21 @@
   margin: 0.35rem 0 0;
   line-height: 1.55;
 }
+
+.definition p {
+  margin: 0 0 0.5rem;
+}
+
+.definition ul,
+.definition ol {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+}
+
+.definition ul {
+  list-style: disc;
+}
+
+.definition ol {
+  list-style: decimal;
+}

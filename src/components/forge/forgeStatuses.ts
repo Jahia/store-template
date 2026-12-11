@@ -2,41 +2,43 @@ import { getChildNodes, server } from "@jahia/javascript-modules-library";
 import type { JCRSessionWrapper } from "org.jahia.services.content";
 import type { RenderContext } from "org.jahia.services.render";
 import { str } from "./nodeProps";
+import { sanitizeHtml } from "./sanitizeHtml";
 
-/** The category whose subcategories are the module statuses; jahia-store creates it. */
-export const FORGE_STATUS_ROOT = "/sites/systemsite/categories/module-statuses";
+/** The list of the module statuses of a store, relative to its site; jahia-store defines its types. */
+export const FORGE_STATUS_LIST = "contents/module-statuses";
 
 /**
- * A module status: the subcategory name that a module stores and its texts in the session language, or a stored
- * value that no subcategory matches, labeled by that value with a capital first letter and with no texts.
+ * A module status: the name of the status node that a module stores and its texts in the session language, or a
+ * stored value that no status matches, labeled by that value with a capital first letter and with no texts.
  */
 export interface ForgeStatus {
   value: string;
   label: string;
   /** Shown on hover and keyboard focus of the status badge. */
   summary: string;
-  /** Shown on the status guide page. */
+  /** Shown on the status guide page: rich text, sanitized HTML. */
   definition: string;
 }
 
 /**
- * The module statuses, in the order of their subcategories. Empty when the status category is missing or
+ * The module statuses of the store of the request, in their order. Empty when the store has no status list or it is
  * unreadable, as on a Jahia that runs a jahia-store older than 5.3.0.
  */
 export function forgeStatuses(session: JCRSessionWrapper, renderContext: RenderContext): ForgeStatus[] {
-  server.render.addCacheDependency({ flushOnPathMatchingRegexp: `${FORGE_STATUS_ROOT}.*` }, renderContext);
+  const listPath = `${renderContext.getSite().getPath()}/${FORGE_STATUS_LIST}`;
+  server.render.addCacheDependency({ flushOnPathMatchingRegexp: `${listPath}.*` }, renderContext);
   try {
-    if (!session.nodeExists(FORGE_STATUS_ROOT)) return [];
-    return getChildNodes(session.getNode(FORGE_STATUS_ROOT), 50)
-      .filter((n) => n.isNodeType("jnt:category"))
+    if (!session.nodeExists(listPath)) return [];
+    return getChildNodes(session.getNode(listPath), 50)
+      .filter((n) => n.isNodeType("jnt:forgeModuleStatus"))
       .map((n) => ({
         value: n.getName(),
         label: str(n, "jcr:title") || n.getName(),
         summary: str(n, "summary"),
-        definition: str(n, "definition"),
+        definition: sanitizeHtml(str(n, "definition")),
       }));
   } catch (error) {
-    console.warn(`Cannot read the module statuses under ${FORGE_STATUS_ROOT}`, error);
+    console.warn(`Cannot read the module statuses under ${listPath}`, error);
     return [];
   }
 }

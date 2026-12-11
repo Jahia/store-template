@@ -2,14 +2,17 @@
 
 ## 5.2.0 (unreleased)
 
-**Requires `jahia-store` 5.3.0**, which creates the module status categories.
+**Requires `jahia-store` 5.3.0**, which defines the module status types and adds the statuses to each
+existing store.
 
 ### Added
 
-- **Statuses from categories.** The storefront reads the module statuses from the category *Module
-  statuses* of `jahia-store`: the Status filter, the status badge, the module editor and the Information
-  rail. Each status shows the title of its category instead of its capitalized key. A status that an
-  administrator adds or renames in jContent shows in the storefront with no new release.
+- **Statuses as content.** Each store keeps its module statuses in *contents/module-statuses*: one *Module
+  status* per value that a module stores, with a title, a short definition and a rich-text definition. The
+  Status filter, the status badge, the module editor and the Information rail read them. Each status shows
+  its title instead of its capitalized key. A status that an administrator adds, retitles or reorders in
+  jContent shows in the storefront once it is published, with no new release. A new store gets five
+  statuses from the import of the template set.
 - **Community (reviewed) status.** Module owners can pick *Community (reviewed)* in the module editor, and
   the storefront offers it as a Status filter.
 - **Status definitions.** A new page template, *Store page (module statuses)*, defines each status. A new
@@ -17,7 +20,7 @@
   mean*. On a module page, the status badge shows a one-sentence definition on hover and keyboard focus,
   and links to the full definition. An existing store gets the link and the badge link once an
   administrator creates a page on that template. The definitions are the *Short definition* and
-  *Definition* fields of the status categories.
+  *Definition* fields of each status. The definition is rich text, so it can hold lists.
 - **Reviewed medal.** The status badge of a Community (reviewed) module has an accent color and a medal
   icon, on the module card and on the module page.
 
