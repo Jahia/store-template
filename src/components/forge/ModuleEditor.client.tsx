@@ -8,6 +8,7 @@ import MetadataFields, { type CategoryOption, type MetadataLabels } from "./Meta
 import ScreenshotManager, { type ScreenshotLabels } from "./ScreenshotManager.client";
 import VideoManager, { type VideoLabels } from "./VideoManager.client";
 import { EDIT_MEDIA_EVENT } from "./editMediaEvent";
+import { firstTooLong, MAX_RICHTEXT_LENGTH } from "./richtextLimits";
 
 /**
  * Sanitize richtext HTML before it is persisted, so a stored value can never
@@ -40,6 +41,8 @@ export interface Labels {
   cancel: string;
   saved: string;
   error: string;
+  /** Shown when a richtext field is longer than MAX_RICHTEXT_LENGTH; nothing is saved then. */
+  tooLong: string;
   discardPrompt: string;
   discard: string;
   keepEditing: string;
@@ -191,6 +194,33 @@ const TABS: TabDef[] = [
 
 const ALL_FIELDS: FieldDef[] = TABS.flatMap((t) => t.fields);
 
+interface FieldUpdate {
+  field: FieldDef;
+  value: string;
+}
+
+/**
+ * The values to save for the changed fields, richtext sanitized, or the key of the first richtext
+ * value longer than MAX_RICHTEXT_LENGTH. The page shows a field up to that length, so a longer one
+ * is refused before anything is saved rather than stored and cut on display.
+ */
+async function fieldUpdates(
+  changed: readonly FieldDef[],
+  draft: EditableValues,
+): Promise<{ updates: FieldUpdate[]; tooLong: keyof EditableValues | null }> {
+  const updates: FieldUpdate[] = [];
+  for (const field of changed) {
+    const raw = draft[field.key] ?? "";
+    updates.push({ field, value: field.richtext ? await sanitizeHtml(raw) : raw });
+  }
+  const tooLong = firstTooLong(
+    updates
+      .filter((update) => update.field.richtext)
+      .map((update) => ({ key: update.field.key, html: update.value, max: MAX_RICHTEXT_LENGTH })),
+  );
+  return { updates, tooLong };
+}
+
 /** Order-insensitive equality of two id/string lists. */
 const sameSet = (a: string[], b: string[]): boolean =>
   a.length === b.length && [...a].sort((x, y) => x.localeCompare(y)).join("\u0000") === [...b].sort((x, y) => x.localeCompare(y)).join("\u0000");
@@ -236,7 +266,7 @@ export default function ModuleEditor({
   const [cats, setCats] = useState<string[]>(categoryValue);
   const [tags, setTags] = useState<string[]>(tagsProp);
 
-  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error" | "tooLong">("idle");
   // Cancel asks for confirmation only when there are unsaved field edits (see requestCancel).
   const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [active, setActive] = useState<string>(TABS[0].id);
@@ -321,10 +351,15 @@ export default function ModuleEditor({
     try {
       // Text + richtext fields (internationalized).
       const changed = ALL_FIELDS.filter((f) => draft[f.key] !== values[f.key]);
-      for (const f of changed) {
-        const raw = draft[f.key] ?? "";
-        const value = f.richtext ? await sanitizeHtml(raw) : raw;
-        await gqlRequest(setI18nProperty(workspace), { path, name: f.key, value, language });
+      const { updates, tooLong } = await fieldUpdates(changed, draft);
+      if (tooLong !== null) {
+        // Show the tab of the field to shorten, with the message.
+        setActive(TABS.find((t) => t.fields.some((f) => f.key === tooLong))?.id ?? active);
+        setSaveState("tooLong");
+        return;
+      }
+      for (const { field, value } of updates) {
+        await gqlRequest(setI18nProperty(workspace), { path, name: field.key, value, language });
       }
       // Status (non-i18n single value).
       if (statusValue !== statusProp) {
@@ -395,6 +430,11 @@ export default function ModuleEditor({
           {saveState === "error" && (
             <div className={styles.error} role="alert">
               {labels.error}
+            </div>
+          )}
+          {saveState === "tooLong" && (
+            <div className={styles.error} role="alert" data-editor-too-long="">
+              {labels.tooLong}
             </div>
           )}
 

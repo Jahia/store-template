@@ -143,6 +143,7 @@
     "cancel": "Annuler",
     "saved": "Enregistré",
     "error": "Échec de l'enregistrement - vérifiez vos autorisations et réessayez.",
+    "tooLong": "Ce texte est trop long pour être enregistré. Un champ contient au plus {{max}} caractères.",
     "discardPrompt": "Abandonner vos modifications non enregistrées ?",
     "discard": "Abandonner",
     "keepEditing": "Continuer l'édition",
@@ -228,6 +229,7 @@
       "cancel": "Annuler",
       "saved": "Enregistré",
       "error": "Échec de l'enregistrement - vérifiez vos autorisations et réessayez.",
+      "tooLong": "Ce journal des modifications est trop long pour être enregistré. Il contient au plus {{max}} caractères.",
       "ariaLabel": "Journal des modifications",
       "loading": "Chargement de l'éditeur…"
     },

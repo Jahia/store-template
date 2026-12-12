@@ -143,6 +143,7 @@
     "cancel": "Cancel",
     "saved": "Saved",
     "error": "Save failed - check your permissions and try again.",
+    "tooLong": "This text is too long to save. A field holds at most {{max}} characters.",
     "discardPrompt": "Discard your unsaved changes?",
     "discard": "Discard",
     "keepEditing": "Keep editing",
@@ -228,6 +229,7 @@
       "cancel": "Cancel",
       "saved": "Saved",
       "error": "Save failed - check your permissions and try again.",
+      "tooLong": "This changelog is too long to save. It holds at most {{max}} characters.",
       "ariaLabel": "Changelog",
       "loading": "Loading editor…"
     },
