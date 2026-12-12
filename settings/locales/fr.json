@@ -113,7 +113,11 @@
       "open": "Versions ({{count}})",
       "close": "Fermer",
       "none": "Aucune version publiée pour le moment.",
-      "uploadTitle": "Téléverser une nouvelle version"
+      "uploadTitle": "Téléverser une nouvelle version",
+      "pagination": "Pages des versions",
+      "newer": "Versions plus récentes",
+      "older": "Versions plus anciennes",
+      "range": "Versions {{from}} à {{to}} sur {{total}}"
     },
     "editScreenshots": "Modifier les captures d'écran"
   },

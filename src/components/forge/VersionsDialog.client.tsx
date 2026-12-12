@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 interface VersionsDialogProps {
   /** Trigger button label (e.g. "Versions (3)"), computed server-side. */
   buttonLabel: string;
+  /** Open the popup once hydrated: the page was loaded from one of the popup's page links. */
+  openOnLoad?: boolean;
 }
 
 /**
@@ -16,7 +18,7 @@ interface VersionsDialogProps {
  *
  * Islands never import react-i18next — the label is passed in as a prop.
  */
-export default function VersionsDialog({ buttonLabel }: Readonly<VersionsDialogProps>): JSX.Element {
+export default function VersionsDialog({ buttonLabel, openOnLoad = false }: Readonly<VersionsDialogProps>): JSX.Element {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const [ready, setReady] = useState(false);
@@ -34,8 +36,9 @@ export default function VersionsDialog({ buttonLabel }: Readonly<VersionsDialogP
       if (event.target === dialog) dialog.close();
     };
     dialog.addEventListener("click", onClick);
+    if (openOnLoad && !dialog.open && typeof dialog.showModal === "function") dialog.showModal();
     return () => dialog.removeEventListener("click", onClick);
-  }, []);
+  }, [openOnLoad]);
 
   const open = () => {
     const dialog = dialogRef.current;

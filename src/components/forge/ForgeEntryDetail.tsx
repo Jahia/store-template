@@ -19,6 +19,7 @@ import {
   versionDownloadUrl,
 } from "./versions";
 import { forgeDependencyGraph } from "./dependencies";
+import { pageOf, VERSIONS_PAGE_PARAM, VERSIONS_PAGE_SIZE } from "./paging";
 import { forgeCategoryOptions } from "./forgeFacets";
 import { buildEditorLabels } from "./editorLabels";
 import Lightbox from "./Lightbox.client";
@@ -85,8 +86,8 @@ function screenshotItems(node: JCRNodeWrapper): { name: string; url: string }[] 
 
 /**
  * Detail of a forge module/package: header, description, video, screenshots
- * (lightbox), versions (rendered via their `default` view), metadata and an
- * in-site editor (owners).
+ * (lightbox), versions (rendered via their `default` view, one page at a time),
+ * metadata and an in-site editor (owners).
  *
  * Richtext fields (description, license, howToInstall, FAQ) are rendered with
  * dangerouslySetInnerHTML. Defense-in-depth against stored XSS, in layers:
@@ -141,6 +142,10 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   // Owners manage drafts from this list; everyone else only ever sees released
   // versions - mirrors the module-level published gate above (line 85).
   const versions = sortedVersionNodes(node).filter((v) => canEdit || bool(v, "published"));
+  // The Versions popup renders one page of these, selected by the URL (SEC-857). The header count,
+  // the release date and the latest download still read the whole list.
+  const versionsParam = renderContext.getRequest().getParameter(VERSIONS_PAGE_PARAM);
+  const versionPage = pageOf(versions, versionsParam, VERSIONS_PAGE_SIZE);
   const language = currentResource.getLocale().getLanguage();
   const published = bool(node, "published");
   const workspace = jcrWorkspace(node);
@@ -225,7 +230,11 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
           {versions.length > 0 && (
             <Island
               component={VersionsDialog}
-              props={{ buttonLabel: t("detail.versions.open", { count: versions.length }) }}
+              props={{
+                buttonLabel: t("detail.versions.open", { count: versions.length }),
+                // A page link of the popup reloads the page: open the popup again on the page asked for.
+                openOnLoad: versionsParam !== null,
+              }}
             />
           )}
         </div>
@@ -371,7 +380,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
       </div>
 
       <DetailVersionsDialog
-        versions={versions}
+        versionPage={versionPage}
         uploadActionUrl={uploadActionUrl}
         backUrl={buildNodeUrl(node)}
       />

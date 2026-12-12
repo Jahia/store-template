@@ -10,6 +10,7 @@ import styles from "~/components/forge/forge.module.css";
 import filterStyles from "~/components/forge/store-filter.module.css";
 import { FORGE_STATUSES, forgeCategoryOptions } from "~/components/forge/forgeFacets";
 import { latestReleaseDates } from "~/components/forge/versions";
+import { orderEntries } from "~/components/forge/listOrder";
 import { addSubtreeCacheDependency, LIST_CACHE_PROPERTIES } from "~/components/forge/renderCache";
 import { sql } from "~/components/forge/nodeProps";
 import { SEARCH_SITE_PARAM, searchQueryParts } from "~/components/forge/searchScope";
@@ -125,7 +126,8 @@ jahiaComponent(
     //   - order: newest release first. A module's release date lives on its child version nodes,
     //     which JCR-SQL2 can't ORDER BY from the module, so we sort in-app against the
     //     catalogue-wide release-date map (ties broken by title for a stable, pleasant order).
-    // Sorting must precede pagination, so we page the ordered set in memory.
+    // Sorting must precede pagination, so we page the ordered set in memory. orderEntries reads each
+    // module's sort keys once, not on each comparison (SEC-857).
     let matched = getNodesByJCRQuery(
       session,
       `SELECT * FROM [jmix:forgeElement] AS e WHERE ${where}`,
@@ -138,26 +140,18 @@ jahiaComponent(
     }
 
     const releaseDates = latestReleaseDates(session, basePath);
-    const byTitle = (a: { node: JCRNodeWrapper }, b: { node: JCRNodeWrapper }): number =>
-      moduleTitle(a.node).localeCompare(moduleTitle(b.node));
-    const byDateDesc = (
-      a: { node: JCRNodeWrapper; date: string },
-      b: { node: JCRNodeWrapper; date: string },
-    ): number => b.date.localeCompare(a.date) || byTitle(a, b);
-    const ordered = matched.map((node) => ({
-      node,
-      date: releaseDates.get(node.getIdentifier()) ?? "",
-    }));
-    // Not toSorted(): ES2023, and SSR runs on GraalJS.
-    ordered.sort(sort === "name" ? byTitle : byDateDesc);
+    const ordered = orderEntries(
+      matched,
+      sort,
+      (node) => releaseDates.get(node.getIdentifier()) ?? "",
+      moduleTitle,
+    );
 
     const total = ordered.length;
     const totalPages = Math.max(1, Math.ceil(total / pageSize));
     if (page > totalPages) page = totalPages;
 
-    const entries = ordered
-      .slice((page - 1) * pageSize, (page - 1) * pageSize + pageSize)
-      .map((d) => d.node);
+    const entries = ordered.slice((page - 1) * pageSize, (page - 1) * pageSize + pageSize);
 
     // ---- URL helpers (relative query strings; reuse the current page path). Built by hand
     // rather than with URLSearchParams, which is not available in the GraalJS SSR runtime. ----

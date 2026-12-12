@@ -2,27 +2,39 @@ import { Island, Render } from "@jahia/javascript-modules-library";
 import type { JCRNodeWrapper } from "org.jahia.services.content";
 import { useTranslation } from "react-i18next";
 import styles from "./detail.module.css";
+import listStyles from "./forge.module.css";
+import type { Page } from "./paging";
+import { VERSIONS_PAGE_PARAM } from "./paging";
 import FileUploadForm from "~/components/FileUpload/FileUpload.client";
 
 interface DetailVersionsDialogProps {
-  versions: JCRNodeWrapper[];
+  /** The page of versions to render, newest first, with its position in the whole list. */
+  versionPage: Page<JCRNodeWrapper>;
   /** The createEntryFromJar action URL for the owner upload form, or null for non-owners. */
   uploadActionUrl: string | null;
   /** Where the upload form returns to after a successful post (the module page). */
   backUrl: string;
 }
 
+/** Link to another page of the popup: the module page with only the page parameter. */
+const pageHref = (page: number): string => `?${VERSIONS_PAGE_PARAM}=${page}`;
+
 /**
  * Versions popup, opened by the header "Versions" button (VersionsDialog island). A native
  * `<dialog>` gives a focus trap, Escape-to-close and an inert backdrop for free; its content
  * (Jahia version views + the owner-only upload-new-version form) is server-rendered.
+ *
+ * It renders one page of versions (SEC-857). Each version is a Jahia render of its own, so the
+ * page size bounds what an uncached request of the module page costs. The links to the newer and
+ * older pages reload the module page, and the popup opens again on the page asked for.
  */
 export function DetailVersionsDialog({
-  versions,
+  versionPage,
   uploadActionUrl,
   backUrl,
 }: Readonly<DetailVersionsDialogProps>): JSX.Element {
   const { t } = useTranslation();
+  const { items: versions, page, pages, total, from, to } = versionPage;
 
   // Labels for the owner-only "upload a new version" form. Posts to the same
   // createEntryFromJar action as the my-modules upload — the action upserts (matches
@@ -76,6 +88,27 @@ export function DetailVersionsDialog({
               <Render key={v.getIdentifier()} node={v} view="default" readOnly />
             ))}
           </div>
+        )}
+        {pages > 1 && (
+          <nav
+            className={listStyles.pagination}
+            aria-label={t("detail.versions.pagination")}
+            data-versions-pager=""
+          >
+            {page > 1 && (
+              <a className="store-btn store-btn--ghost" href={pageHref(page - 1)} rel="prev" data-versions-newer="">
+                {t("detail.versions.newer")}
+              </a>
+            )}
+            <span className={listStyles.pageInfo} data-versions-page-info="">
+              {t("detail.versions.range", { from, to, total })}
+            </span>
+            {page < pages && (
+              <a className="store-btn store-btn--ghost" href={pageHref(page + 1)} rel="next" data-versions-older="">
+                {t("detail.versions.older")}
+              </a>
+            )}
+          </nav>
         )}
       </div>
     </dialog>
