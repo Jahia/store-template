@@ -4,16 +4,8 @@ export type ListSort = "recent" | "name";
 interface Keyed<T> {
   item: T;
   date: string;
-  title: () => string;
-}
-
-/** Reads a value the first time it is needed, and keeps it. */
-function once(read: () => string): () => string {
-  let value: string | undefined;
-  return () => {
-    if (value === undefined) value = read();
-    return value;
-  };
+  /** Read the first time the order needs it. */
+  title?: string;
 }
 
 /**
@@ -31,8 +23,14 @@ export function orderEntries<T>(
   date: (item: T) => string,
   title: (item: T) => string,
 ): T[] {
-  const keyed: Keyed<T>[] = items.map((item) => ({ item, date: date(item), title: once(() => title(item)) }));
-  const byTitle = (a: Keyed<T>, b: Keyed<T>): number => a.title().localeCompare(b.title());
+  const keyed: Keyed<T>[] = items.map((item) => ({ item, date: date(item) }));
+  const titleOf = (entry: Keyed<T>): string => {
+    if (entry.title !== undefined) return entry.title;
+    const read = title(entry.item);
+    entry.title = read;
+    return read;
+  };
+  const byTitle = (a: Keyed<T>, b: Keyed<T>): number => titleOf(a).localeCompare(titleOf(b));
   const byDateDesc = (a: Keyed<T>, b: Keyed<T>): number => b.date.localeCompare(a.date) || byTitle(a, b);
   // Not toSorted(): ES2023, and SSR runs on GraalJS. `keyed` is a new array, so this sorts no input.
   keyed.sort(sort === "name" ? byTitle : byDateDesc);
