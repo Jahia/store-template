@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import styles from "./editor.module.css";
 import { gqlRequest } from "~/lib/graphql";
 import CKEditorField from "./CKEditorField";
+import { MAX_CHANGELOG_LENGTH } from "./richtextLimits";
 
 async function sanitizeHtml(html: string): Promise<string> {
   const { default: DOMPurify } = await import("dompurify");
@@ -16,6 +17,8 @@ export interface ChangelogLabels {
   cancel: string;
   saved: string;
   error: string;
+  /** Shown when the changelog is longer than MAX_CHANGELOG_LENGTH; nothing is saved then. */
+  tooLong: string;
   ariaLabel: string;
   loading: string;
 }
@@ -57,9 +60,15 @@ export default function VersionChangelogEditor({
 }: Readonly<VersionChangelogEditorProps>) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
-  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error" | "tooLong">("idle");
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
+  // A refused save shows its message above the editor, which a long changelog can push out of
+  // view: move the focus there, which also scrolls it into view.
+  const tooLongRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (status === "tooLong") tooLongRef.current?.focus();
+  }, [status]);
 
   const fieldId = `changelog-${path.replaceAll(/\W+/g, "-")}`;
 
@@ -67,6 +76,12 @@ export default function VersionChangelogEditor({
     setStatus("saving");
     try {
       const clean = await sanitizeHtml(draft ?? "");
+      // The page shows a changelog up to MAX_CHANGELOG_LENGTH: refuse a longer one rather than
+      // store text that would be cut on display.
+      if (clean.length > MAX_CHANGELOG_LENGTH) {
+        setStatus("tooLong");
+        return;
+      }
       await gqlRequest(setChangeLogMutation(workspace), { path, value: clean, language });
       // The changelog is server-rendered outside this island; reload so the saved
       // value shows immediately rather than after a manual refresh.
@@ -103,6 +118,11 @@ export default function VersionChangelogEditor({
           {status === "error" && (
             <div className={styles.error} role="alert">
               {labels.error}
+            </div>
+          )}
+          {status === "tooLong" && (
+            <div ref={tooLongRef} className={styles.error} role="alert" tabIndex={-1} data-changelog-too-long="">
+              {labels.tooLong}
             </div>
           )}
           <CKEditorField

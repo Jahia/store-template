@@ -5,6 +5,7 @@ import { VersionCard } from "~/components/forge/VersionCard";
 import { bool, str, strValues, jcrWorkspace, releaseDay } from "~/components/forge/nodeProps";
 import { isSeverity, SECURITY_SEVERITIES, type VersionSecurity } from "~/components/forge/versionSecurity";
 import { sanitizeHtml } from "~/components/forge/sanitizeHtml";
+import { MAX_CHANGELOG_LENGTH } from "~/components/forge/richtextLimits";
 import { requiredJahiaVersion, versionDownloadUrl } from "~/components/forge/versions";
 
 const VersionView = (_props: object, { currentNode }: { currentNode: JCRNodeWrapper }) => {
@@ -31,6 +32,7 @@ const VersionView = (_props: object, { currentNode }: { currentNode: JCRNodeWrap
     error: t("version.changelog.error"),
     ariaLabel: t("version.changelog.ariaLabel"),
     loading: t("version.changelog.loading"),
+    tooLong: t("version.changelog.tooLong", { max: MAX_CHANGELOG_LENGTH }),
   };
 
   const VERSION_DELETE_LABELS = {
@@ -87,7 +89,7 @@ const VersionView = (_props: object, { currentNode }: { currentNode: JCRNodeWrap
     <VersionCard
       versionNumber={str(currentNode, "versionNumber") || currentNode.getName()}
       published={bool(currentNode, "published")}
-      changeLogHtml={sanitizeHtml(str(currentNode, "changeLog"))}
+      changeLogHtml={sanitizeHtml(str(currentNode, "changeLog"), MAX_CHANGELOG_LENGTH)}
       downloadUrl={versionDownloadUrl(currentNode)}
       downloadLabel={t("version.download")}
       draftLabel={t("version.draft")}

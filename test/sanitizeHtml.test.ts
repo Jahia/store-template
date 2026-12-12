@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { MAX_RICHTEXT_LENGTH, sanitizeHtml } from "../src/components/forge/sanitizeHtml";
+import { MAX_CHANGELOG_LENGTH } from "../src/components/forge/richtextLimits";
 
 /**
  * The SSR sanitizer is the ONLY layer covering every write path to the public detail page, so its
@@ -58,6 +59,22 @@ describe("sanitizeHtml", () => {
     const out = sanitizeHtml(html);
     expect(out.length).toBeLessThanOrEqual(MAX_RICHTEXT_LENGTH);
     expect(out.startsWith(paragraph)).toBe(true);
+    expect(out.endsWith(">")).toBe(true);
+  });
+
+  it("keeps a changelog up to the changelog maximum as typed", () => {
+    const paragraph = "<p>Fixed the upload of a module</p>";
+    const html = paragraph.repeat(Math.floor(MAX_CHANGELOG_LENGTH / paragraph.length));
+    expect(sanitizeHtml(html, MAX_CHANGELOG_LENGTH)).toBe(html);
+  });
+
+  it("shortens a longer changelog at a tag boundary within the changelog maximum", () => {
+    const paragraph = "<p>Fixed the upload of a module</p>";
+    const html = paragraph.repeat(Math.ceil((MAX_CHANGELOG_LENGTH * 2) / paragraph.length));
+    const out = sanitizeHtml(html, MAX_CHANGELOG_LENGTH);
+    expect(out.length).toBeLessThanOrEqual(MAX_CHANGELOG_LENGTH);
+    expect(out.length).toBeGreaterThan(MAX_CHANGELOG_LENGTH - paragraph.length);
+    // The cut ends on the last ">" before the maximum, which may open the next paragraph.
     expect(out.endsWith(">")).toBe(true);
   });
 });
