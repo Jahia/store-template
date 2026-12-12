@@ -50,6 +50,10 @@ describe("render cache settings", () => {
     expect(Number(DETAIL_CACHE_PROPERTIES["cache.expiration"])).toBeGreaterThan(0);
   });
 
+  it("caches each page of the detail page's versions popup apart", () => {
+    expect(DETAIL_CACHE_PROPERTIES["cache.requestParameters"]).toBe("versions");
+  });
+
   it("caches the module list per filter, sort and page for a bounded time", () => {
     expect(LIST_CACHE_PROPERTIES["cache.requestParameters"]).toBe("src_terms,status,category,sort,page");
     expect(Number(LIST_CACHE_PROPERTIES["cache.expiration"])).toBeGreaterThan(0);
