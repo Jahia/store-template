@@ -31,7 +31,7 @@ const DECLARED_ARTIFACT_URL = /^https?:\/\/[^\s"'<>]+$/;
 /**
  * The artefact URL the version node declares in its `url` property, when the version is served
  * by an external provider and the value is an absolute http(s) URL: a git-backed module
- * (jahia-store docs/git-backed-modules.md) carries the link of its STORE.md there, and the
+ * (jahia-store docs/git-backed-modules.md) carries the artefact URL of its store.json there, and the
  * storefront links to it as it is. Null otherwise. A version of the default provider may still
  * carry a stale `url` from before 5.0.0, which the migration script drops; it is never linked.
  */

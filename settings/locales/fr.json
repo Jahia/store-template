@@ -74,7 +74,7 @@
     "pickFile": "Veuillez d'abord choisir un paquet de module.",
     "error": "Échec du téléversement - veuillez réessayer.",
     "git": {
-      "intro": "Ou enregistrez un dépôt git : le store lit son STORE.md et les versions qu'il liste.",
+      "intro": "Ou enregistrez un dépôt git : le store lit son store.json et les versions qu'il liste.",
       "urlLabel": "Dépôt git (lien https)",
       "submit": "Enregistrer le dépôt",
       "submitting": "Lecture du dépôt…",

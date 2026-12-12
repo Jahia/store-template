@@ -74,7 +74,7 @@
     "pickFile": "Please choose a module package first.",
     "error": "Upload failed - please try again.",
     "git": {
-      "intro": "Or register a git repository: the store reads its STORE.md and the versions it lists.",
+      "intro": "Or register a git repository: the store reads its store.json and the versions it lists.",
       "urlLabel": "Git repository (https link)",
       "submit": "Register repository",
       "submitting": "Reading the repository…",

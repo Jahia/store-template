@@ -214,7 +214,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const hasOverview = Boolean(description || videoNode || shots.length);
   const hasInstall = Boolean(howToInstall || faq);
   const hasLicense = Boolean(license);
-  // The tabs the module declares itself (a git-backed module lists them in its STORE.md), each
+  // The tabs the module declares itself (a git-backed module lists them in its store.json), each
   // a jnt:forgeTab child of `tabs` with a title and a richtext content, in the order of the list.
   const customTabs = node.hasNode("tabs")
     ? getChildNodes(node.getNode("tabs"), 50, 0, (n) => n.isNodeType("jnt:forgeTab")).map((tab) => ({
