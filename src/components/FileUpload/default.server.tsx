@@ -12,7 +12,7 @@ import GitRepositoryForm from "./GitRepositoryForm.client";
  *   JAR's package.json, runs a Maven deploy to the configured forge, then creates the
  *   jnt:forgeModule + version nodes);
  * - register a git repository: posts the repository URL to the `registerGitModule` action, and
- *   the store reads the repository's STORE.md and lists it as a git-backed module.
+ *   the store reads the repository's store.json and lists it as a git-backed module.
  *
  * Both actions enforce the upload permission server-side; we only gate the forms on being
  * logged in and on the repository existing in the rendered workspace. Both forms are client
