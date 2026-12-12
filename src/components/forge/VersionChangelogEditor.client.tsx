@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import styles from "./editor.module.css";
 import { gqlRequest } from "~/lib/graphql";
@@ -63,6 +63,12 @@ export default function VersionChangelogEditor({
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error" | "tooLong">("idle");
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
+  // A refused save shows its message above the editor, which a long changelog can push out of
+  // view: move the focus there, which also scrolls it into view.
+  const tooLongRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (status === "tooLong") tooLongRef.current?.focus();
+  }, [status]);
 
   const fieldId = `changelog-${path.replaceAll(/\W+/g, "-")}`;
 
@@ -115,7 +121,7 @@ export default function VersionChangelogEditor({
             </div>
           )}
           {status === "tooLong" && (
-            <div className={styles.error} role="alert" data-changelog-too-long="">
+            <div ref={tooLongRef} className={styles.error} role="alert" tabIndex={-1} data-changelog-too-long="">
               {labels.tooLong}
             </div>
           )}

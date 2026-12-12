@@ -267,6 +267,12 @@ export default function ModuleEditor({
   const [tags, setTags] = useState<string[]>(tagsProp);
 
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error" | "tooLong">("idle");
+  // A refused save shows its message at the top of the form, which a long field can push out of
+  // view: move the focus there, which also scrolls it into view.
+  const tooLongRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (saveState === "tooLong") tooLongRef.current?.focus();
+  }, [saveState]);
   // Cancel asks for confirmation only when there are unsaved field edits (see requestCancel).
   const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [active, setActive] = useState<string>(TABS[0].id);
@@ -433,7 +439,7 @@ export default function ModuleEditor({
             </div>
           )}
           {saveState === "tooLong" && (
-            <div className={styles.error} role="alert" data-editor-too-long="">
+            <div ref={tooLongRef} className={styles.error} role="alert" tabIndex={-1} data-editor-too-long="">
               {labels.tooLong}
             </div>
           )}
