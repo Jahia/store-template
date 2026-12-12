@@ -113,7 +113,11 @@
       "open": "Versions ({{count}})",
       "close": "Close",
       "none": "No versions published yet.",
-      "uploadTitle": "Upload a new version"
+      "uploadTitle": "Upload a new version",
+      "pagination": "Version pages",
+      "newer": "Newer versions",
+      "older": "Older versions",
+      "range": "Versions {{from}}–{{to}} of {{total}}"
     },
     "editScreenshots": "Edit screenshots"
   },
