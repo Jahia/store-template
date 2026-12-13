@@ -84,16 +84,19 @@ const VersionView = (_props: object, { currentNode }: { currentNode: JCRNodeWrap
   const workspace = jcrWorkspace(currentNode);
   const language = currentResource.getLocale().getLanguage();
 
-  // The validation of the version (jahia-store docs/validation.md): everyone sees the status of
-  // the checks; the owner of the module, the developer who registered a git-backed one and a
-  // store administrator can run the checks again. A version is published once approved.
+  // The validation of the version (jahia-store docs/validation.md): the owner of the module, the
+  // developer who registered a git-backed one and a store administrator see the status of the
+  // checks and can run them again. A visitor sees none of it. A version is published once approved.
   const versionNumber = str(currentNode, "versionNumber") || currentNode.getName();
   const module = currentNode.getParent() as unknown as JCRNodeWrapper;
   const siteKey = renderContext.getSite().getSiteKey();
-  const validation = validationOf(currentNode.getSession(), siteKey, module.getName(), versionNumber);
   const user = renderContext.isLoggedIn() ? renderContext.getUser().getUsername() : "";
   const moderator = renderContext.isLoggedIn() && renderContext.getSite().hasPermission("jahiaForgeModerateModule");
   const owner = canEdit || (user !== "" && str(module, "jcr:createdBy") === user);
+  const seesValidation = owner || moderator;
+  const validation = seesValidation
+    ? validationOf(currentNode.getSession(), siteKey, module.getName(), versionNumber)
+    : undefined;
   const approved = validation?.status === "approved";
   return (
     <VersionCard
@@ -103,7 +106,7 @@ const VersionView = (_props: object, { currentNode }: { currentNode: JCRNodeWrap
       validationSteps={validation ? undefined : storeSteps(currentNode.getSession(), siteKey)}
       publishBlocked={canEdit && !approved && !bool(currentNode, "published") ? t("validation.publishBlocked") : null}
       validationControl={
-        owner || moderator
+        seesValidation
           ? {
               siteKey,
               moduleName: module.getName(),
