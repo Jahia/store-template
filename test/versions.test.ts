@@ -98,10 +98,10 @@ function mockDeclared(url: string, defaultProvider = false) {
   } as never;
 }
 
-describe("versionDownloadUrl (declared artefact URL of a git-backed module)", () => {
-  it("links to the URL the version declares instead of the proxy", () => {
+describe("versionDownloadUrl (a version that declares its artefact URL)", () => {
+  it("links a git-backed version to the proxy of the store, never to the URL it declares", () => {
     expect(versionDownloadUrl(mockDeclared("https://github.com/org/m/releases/download/v1.1.0/m-1.1.0.jar"))).toBe(
-      "https://github.com/org/m/releases/download/v1.1.0/m-1.1.0.jar",
+      "/modules/mavenproxy/store/org/jahia/community/samples/sample-module/1.1.0/sample-module-1.1.0.jar",
     );
   });
 
@@ -111,10 +111,7 @@ describe("versionDownloadUrl (declared artefact URL of a git-backed module)", ()
     );
   });
 
-  it("ignores a declared URL that is not absolute http(s) and falls back to the proxy", () => {
-    expect(versionDownloadUrl(mockDeclared("ftp://example.com/m.jar"))).toBe(
-      "/modules/mavenproxy/store/org/jahia/community/samples/sample-module/1.1.0/sample-module-1.1.0.jar",
-    );
+  it("never emits a declared URL as a link, whatever its scheme", () => {
     expect(versionDownloadUrl(mockDeclared("javascript:alert(1)"))).toBe(
       "/modules/mavenproxy/store/org/jahia/community/samples/sample-module/1.1.0/sample-module-1.1.0.jar",
     );
