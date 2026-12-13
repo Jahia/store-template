@@ -167,7 +167,12 @@ in `../privateappstore/tests`:
 footer), `[data-version-delete-scope]`/`[data-version-delete-ready]`,
 `[data-version-security]` (the owner-reported "Security fix" notice of a version) and
 `[data-security-editor]`/`[data-security-ready]` (its owner editor), `[data-add-version]`
-(owner upload-new-version form in the detail Versions tab), the shared global
+(owner upload-new-version form in the detail Versions tab),
+`[data-versions-pager]`/`[data-versions-older]`/`[data-versions-newer]`/`[data-versions-page-info]`
+(the pager of the Versions popup, 20 versions per page, selected by `?versions=<page>`; spec 41),
+`[data-editor-too-long]`/`[data-changelog-too-long]` (the editors refuse a richtext field over
+64 KiB or a changelog over 16 KiB, the lengths the page shows; spec 42),
+the shared global
 `.store-btn` button classes (incl. `.store-btn--danger`),
 `[data-detail-tabs-ready]`, `[role="tab"]`/`[data-detail-panel]`,
 `#forge-url`/`#forge-id`/`#forge-user`, the module statuses (`[data-status]` with its

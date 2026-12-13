@@ -1,4 +1,5 @@
 import type { Labels } from "./ModuleEditor.client";
+import { MAX_RICHTEXT_LENGTH } from "./richtextLimits";
 
 /**
  * Build the ModuleEditor's translated label bag. Kept next to ModuleEditor (which owns the
@@ -6,7 +7,7 @@ import type { Labels } from "./ModuleEditor.client";
  * was dominated by this ~85-line literal. `t` is react-i18next's translation function; every key
  * here resolves to a plain string.
  */
-export function buildEditorLabels(t: (key: string) => string): Labels {
+export function buildEditorLabels(t: (key: string, options?: Record<string, unknown>) => string): Labels {
   return {
     edit: t("editor.edit"),
     save: t("editor.save"),
@@ -14,6 +15,7 @@ export function buildEditorLabels(t: (key: string) => string): Labels {
     cancel: t("editor.cancel"),
     saved: t("editor.saved"),
     error: t("editor.error"),
+    tooLong: t("editor.tooLong", { max: MAX_RICHTEXT_LENGTH }),
     discardPrompt: t("editor.discardPrompt"),
     discard: t("editor.discard"),
     keepEditing: t("editor.keepEditing"),

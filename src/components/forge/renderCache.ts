@@ -1,5 +1,6 @@
 import { server } from "@jahia/javascript-modules-library";
 import type { RenderContext } from "org.jahia.services.render";
+import { VERSIONS_PAGE_PARAM } from "./paging";
 
 /** Seconds a rendered detail page is kept before it is rendered again. */
 const DETAIL_CACHE_SECONDS = 300;
@@ -7,11 +8,13 @@ const DETAIL_CACHE_SECONDS = 300;
 const LIST_CACHE_SECONDS = 60;
 
 /**
- * Detail page (module / package template). Per user, as the page chrome shows the viewer's name.
+ * Detail page (module / package template). Per user, as the page chrome shows the viewer's name,
+ * and per page of the Versions popup, or a visitor would get the page someone saw before.
  * Edits below the entry flush it through addSubtreeCacheDependency.
  */
 export const DETAIL_CACHE_PROPERTIES = {
   "cache.perUser": "true",
+  "cache.requestParameters": VERSIONS_PAGE_PARAM,
   "cache.expiration": String(DETAIL_CACHE_SECONDS),
 };
 

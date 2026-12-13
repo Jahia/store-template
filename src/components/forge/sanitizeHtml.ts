@@ -1,4 +1,5 @@
 import { FilterXSS, getDefaultWhiteList } from "xss";
+import { MAX_RICHTEXT_LENGTH } from "./richtextLimits";
 
 /**
  * Server-side HTML sanitizer for owner-authored richtext (CKEditor 5 output)
@@ -51,22 +52,22 @@ const filter = new FilterXSS({
   stripIgnoreTagBody: ["script", "style"],
 });
 
-/** Longest richtext rendered, in characters (256 KiB of text). */
-export const MAX_RICHTEXT_LENGTH = 256 * 1024;
+export { MAX_RICHTEXT_LENGTH } from "./richtextLimits";
 
-/** The text up to MAX_RICHTEXT_LENGTH, ending on a tag boundary when there is one. */
-function boundedLength(html: string): string {
-  if (html.length <= MAX_RICHTEXT_LENGTH) return html;
-  const lastTagEnd = html.lastIndexOf(">", MAX_RICHTEXT_LENGTH - 1);
-  return html.slice(0, lastTagEnd > 0 ? lastTagEnd + 1 : MAX_RICHTEXT_LENGTH);
+/** The text up to maxLength, ending on a tag boundary when there is one. */
+function boundedLength(html: string, maxLength: number): string {
+  if (html.length <= maxLength) return html;
+  const lastTagEnd = html.lastIndexOf(">", maxLength - 1);
+  return html.slice(0, lastTagEnd > 0 ? lastTagEnd + 1 : maxLength);
 }
 
 /**
  * Sanitize a richtext HTML string for safe rendering. Returns "" for empty input
  * so callers can keep using truthiness checks before rendering the block.
- * Text longer than MAX_RICHTEXT_LENGTH is shortened before it is sanitized.
+ * Text longer than maxLength (a field by default, MAX_CHANGELOG_LENGTH for a
+ * changelog) is shortened before it is sanitized.
  */
-export function sanitizeHtml(html: string | null | undefined): string {
+export function sanitizeHtml(html: string | null | undefined, maxLength: number = MAX_RICHTEXT_LENGTH): string {
   if (!html) return "";
-  return filter.process(boundedLength(html));
+  return filter.process(boundedLength(html, maxLength));
 }
