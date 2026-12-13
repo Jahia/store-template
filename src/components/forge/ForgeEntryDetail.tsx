@@ -146,7 +146,7 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const { provider: videoProvider, identifier: videoId } = videoSettings(videoNode);
   const canEdit = node.hasPermission("jcr:write");
   // Owners manage drafts from this list; everyone else only ever sees released
-  // versions - mirrors the module-level published gate above.
+  // versions - mirrors the module-level published gate above (line 85).
   const versions = sortedVersionNodes(node).filter((v) => canEdit || bool(v, "published"));
   // The Versions popup renders one page of these, selected by the URL (SEC-857). The header count,
   // the release date and the latest download still read the whole list.
@@ -164,7 +164,11 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const session = node.getSession();
   const uploadActionUrl = canEdit ? createEntryActionUrl(session, repoPath) : null;
 
-  // Not the legacy rootCategory property, which the settings migration left unset.
+  // Metadata (editable by owners; shown to everyone in the Information panel).
+  // Resolve the editor's category choices from the SAME source as the storefront
+  // facet rail + the admin UI: the per-site OSGi forge config's root category
+  // (not the legacy JCR `rootCategory` property, which the settings migration left
+  // unset — that mismatch is why the editor showed "no categories configured").
   const categoryOptions = forgeCategoryOptions(renderContext.getSite().getSiteKey(), session);
   const categoryValue = strValues(node, "j:defaultCategory");
   const categoryNames = forgeCategoryNames(node);
