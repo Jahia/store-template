@@ -7,7 +7,12 @@ export interface ForgeCategoryOption {
   name: string;
 }
 
-/** The category choices of the facet rail and the module editor; `localeCompare` satisfies Sonar S2871. */
+/**
+ * The site's root-category children — the category facet options for the storefront
+ * filter rail. Returns [] when no root category is configured or it is unreadable.
+ * Sorted alphabetically by (locale-aware) display name so the facet is easy to scan;
+ * `localeCompare` also satisfies the sort-with-comparator rule (S2871).
+ */
 export function forgeCategoryOptions(
   siteKey: string,
   session: JCRSessionWrapper,
@@ -20,8 +25,8 @@ export function forgeCategoryOptions(
     for (const c of getChildNodes(root, 200, 0, (n) => n.isNodeType("jnt:category"))) {
       options.push({ uuid: c.getIdentifier(), name: c.getDisplayableName() });
     }
-  } catch (error) {
-    console.warn(`Cannot read the root category ${rootUuid} of site ${siteKey}`, error);
+  } catch {
+    // root category missing / not readable — no category facet.
   }
   return options.sort((a, b) => a.name.localeCompare(b.name));
 }

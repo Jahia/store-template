@@ -2,28 +2,21 @@
 
 ## 5.2.0 (unreleased)
 
-**Requires `jahia-store` 5.3.0**, which defines the module status types and adds the statuses to each
-existing store. The template set declares the dependency `jahia-store=[5.3,6)`.
+**Requires `jahia-store` 5.3.0**, which defines the module status types. The template set declares the
+dependency `jahia-store=[5.3,6)`.
 
 ### Added
 
-- **Statuses as content.** Each store keeps its module statuses in *contents/module-statuses*: one *Module
-  status* per value that a module stores, with a title, a short definition and a rich-text definition. The
-  Status filter, the status badge, the module editor and the Information rail read them. Each status shows
-  its title instead of its capitalized key. A status that an administrator adds or retitles in jContent
-  shows in the storefront once it is published, with no new release. The order of the list is the order of
-  the module editor and of the *Module statuses* page, and the Status filter sorts the statuses by title. A
-  new store gets five statuses from the import of the template set, with English and French texts. A store in
-  another language translates them in jContent.
-- **Community (reviewed) status.** Module owners can pick *Community (reviewed)* in the module editor, and
-  the storefront offers it as a Status filter.
-- **Status definitions.** A new page template, *Store page (module statuses)*, defines each status. A new
-  store gets a *Module statuses* page on it. The Status filter links to that page with *What the statuses
-  mean*. On a module page, the status badge shows the short definition of its status on hover and keyboard focus,
-  and links to the full definition. An existing store gets the link and the badge link once an
-  administrator creates a page on that template.
-- **Reviewed medal.** The status badge of a Community (reviewed) module has an accent color and a medal
-  icon, on the module card and on the module page.
+- **Statuses as content.** The Status filter, the status badge, the module editor and the Information rail
+  read the module statuses of the store, in *contents/module-statuses*, and show their titles. A status that
+  an administrator edits in jContent shows once it is published, with no release. A new store gets five
+  statuses, with English and French texts, from the import of the template set. An existing store imports
+  them once, as the changelog of `jahia-store` 5.3.0 states.
+- **Community (reviewed) status**, with an accent badge and a medal icon.
+- **Status definitions.** A new page template, *Store page (module statuses)*, shows the rich-text definition
+  of each status, and a new store gets a *Module statuses* page on it. The Status filter links to that page,
+  and the status badge of a module page shows the short definition on hover and focus, and links to the full
+  definition.
 
 ## 5.1.0 (2026-11-18)
 

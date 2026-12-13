@@ -7,23 +7,15 @@ import { sanitizeHtml } from "./sanitizeHtml";
 /** The list of the module statuses of a store, relative to its site; jahia-store defines its types. */
 export const FORGE_STATUS_LIST = "contents/module-statuses";
 
-/**
- * A module status: the name of the status node that a module stores and its texts in the session language, or a
- * stored value that no status matches, labeled by that value with a capital first letter and with no texts.
- */
+/** A module status: the name that a module stores, its title, its tooltip and its rich text as stored. */
 export interface ForgeStatus {
   value: string;
   label: string;
-  /** Shown on hover and keyboard focus of the status badge. */
   summary: string;
-  /** Shown on the status guide page: rich text as stored, which `definitionHtml` sanitizes. */
   definition: string;
 }
 
-/**
- * The module statuses of the store of the request, in their order. Empty when the store has no status list or it is
- * unreadable.
- */
+/** The module statuses of the store of the request, in order; empty when the list is missing or unreadable. */
 export function forgeStatuses(session: JCRSessionWrapper, renderContext: RenderContext): ForgeStatus[] {
   const listPath = `${renderContext.getSite().getPath()}/${FORGE_STATUS_LIST}`;
   server.render.addCacheDependency({ flushOnPathMatchingRegexp: `${listPath}.*` }, renderContext);
@@ -43,11 +35,7 @@ export function forgeStatuses(session: JCRSessionWrapper, renderContext: RenderC
   }
 }
 
-
-/**
- * The sanitized HTML of a rich-text definition, or "" when it shows no text, such as the `<p>&nbsp;</p>` that an
- * editor leaves in a cleared field.
- */
+/** The sanitized HTML of a definition, or "" when it shows no text, as a cleared field (`<p>&nbsp;</p>`). */
 export function definitionHtml(definition: string): string {
   const html = sanitizeHtml(definition);
   const text = html.replace(/<[^>]*>/g, "").replace(/&nbsp;|&#160;|\u00a0/g, " ");

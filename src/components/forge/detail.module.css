@@ -181,10 +181,8 @@
   color: var(--color-text);
   text-decoration: underline;
 }
-/* The short definition of the status, shown on hover AND keyboard focus; aria-describedby carries
-   the same text. As the badge's own ::after, with its 6px offset as a transparent border, the tooltip
-   keeps :hover while the pointer moves onto it; Escape hides it (StatusTooltipDismiss). WCAG 2.2 SC 1.4.13.
-   display: none keeps the hidden box out of the page width. */
+/* The short definition of the status on hover and focus (WCAG 2.2 SC 1.4.13): the transparent top border keeps
+   :hover while the pointer moves onto it, and Escape hides it (StatusTooltipDismiss). */
 .status[data-tooltip] {
   position: relative;
 }
