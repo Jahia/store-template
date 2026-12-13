@@ -2,7 +2,6 @@ import { getChildNodes, server } from "@jahia/javascript-modules-library";
 import type { JCRSessionWrapper } from "org.jahia.services.content";
 import type { RenderContext } from "org.jahia.services.render";
 import { str } from "./nodeProps";
-import { sanitizeHtml } from "./sanitizeHtml";
 
 /** The list of the module statuses of a store, relative to its site; jahia-store defines its types. */
 export const FORGE_STATUS_LIST = "contents/module-statuses";
@@ -36,13 +35,6 @@ export function forgeStatuses(session: JCRSessionWrapper, renderContext: RenderC
     console.warn(`Cannot read the module statuses under ${listPath}`, error);
     return [];
   }
-}
-
-/** The sanitized HTML of a definition, or "" when it shows no text, as a cleared field (`<p>&nbsp;</p>`). */
-export function definitionHtml(definition: string): string {
-  const html = sanitizeHtml(definition);
-  const text = html.replace(/<[^>]*>/g, "").replace(/&nbsp;|&#160;|\u00a0/g, " ");
-  return text.trim() ? html : "";
 }
 
 /** Migrated 4.3.0 data can store a capitalized value ("Supported"), so the match ignores the case. */

@@ -10,7 +10,7 @@ vi.mock("@jahia/javascript-modules-library", () => ({
   server: { render: { addCacheDependency } },
 }));
 
-const { definitionHtml, editorStatuses, forgeStatuses, shownForgeStatus } = await import(
+const { editorStatuses, forgeStatuses, shownForgeStatus } = await import(
   "../src/components/forge/forgeStatuses"
 );
 const { statusGuideUrl } = await import("../src/components/forge/statusGuide");
@@ -58,16 +58,6 @@ describe("forgeStatuses", () => {
     addCacheDependency.mockClear();
     read(children);
     expect(addCacheDependency).toHaveBeenCalledWith({ flushOnPathMatchingRegexp: `${LIST}.*` }, renderContext);
-  });
-});
-
-describe("definitionHtml", () => {
-  it("keeps the lists of a rich-text definition and removes a script", () => {
-    expect(definitionHtml("<ul><li>One</li></ul><script>alert(1)</script>")).toBe("<ul><li>One</li></ul>");
-  });
-
-  it("gives no HTML for a cleared field, so the page shows the short definition", () => {
-    expect(definitionHtml("<p>&nbsp;</p>")).toBe("");
   });
 });
 
