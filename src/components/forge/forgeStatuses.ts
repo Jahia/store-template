@@ -6,10 +6,7 @@ import { str } from "./nodeProps";
 /** The list of the module statuses of a store, relative to its site; jahia-store defines its types. */
 export const FORGE_STATUS_LIST = "contents/module-statuses";
 
-/**
- * A module status: the name that a module stores, its title, its tooltip and its rich text as stored. For a stored
- * value that no status matches, `shownForgeStatus` gives the value with a capital first letter and no texts.
- */
+/** A module status: the name that a module stores, its title, its tooltip and its rich text as stored. */
 export interface ForgeStatus {
   value: string;
   label: string;

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Layout } from "~/templates/Layout";
 import { forgeStatuses } from "~/components/forge/forgeStatuses";
 import { sanitizeHtml } from "~/components/forge/sanitizeHtml";
+import { stripHtml } from "~/components/forge/forgeCard";
 import { STATUS_GUIDE_TEMPLATE, statusGuideAnchor } from "~/components/forge/statusGuide";
 import styles from "./statuses.module.css";
 
@@ -27,7 +28,7 @@ jahiaComponent(
           <p className={styles.intro}>{t("statusGuide.intro")}</p>
           <dl className={styles.list}>
             {statuses.map((status) => {
-              const html = sanitizeHtml(status.definition);
+              const html = stripHtml(status.definition) ? sanitizeHtml(status.definition) : "";
               return (
                 <div
                   key={status.value}

@@ -17,7 +17,7 @@ dependency `jahia-store=[5.3,6)`.
   of each status, and a new store gets a *Module statuses* page on it. The Status filter links to that page,
   and the status badge of a module page shows the short definition on hover and focus, and links to the full
   definition. An existing store gets the page, the filter link and the badge link once an administrator creates
-  a page on that template.
+  and publishes a page on that template.
 
 ## 5.1.0 (2026-11-18)
 

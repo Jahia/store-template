@@ -31,7 +31,7 @@ const renderContext = { getSite: () => ({ getPath: () => "/sites/store" }) };
 function read(children: unknown[] | null) {
   const session = {
     nodeExists: (path: string) => children !== null && path === LIST,
-    getNode: (path: string) => (path === LIST && children !== null ? { children } : vi.fn()()),
+    getNode: (path: string) => (path === LIST ? { children } : undefined),
   };
   return forgeStatuses(session as never, renderContext as never);
 }
