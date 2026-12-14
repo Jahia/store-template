@@ -40,7 +40,10 @@ area provides both. Put one sign-in component in the area, and no other content.
 - The `mfa-factors-extensions` and `mfa-factors-totp` modules. The first one supplies the sign-in
   page to Jahia, as a login URL provider.
 - The `mfa-factors-login-ui` module, enabled on the site of the store. It defines the
-  `totpui:authentication` component.
+  `totpui:authentication` component. It is a JavaScript module: the Jahia store publishes its
+  package, a `.tgz` file, and the Jahia Nexus does not. In a provisioning script, put the prefix
+  `js:` before the URL of the package. Without the prefix, Jahia refuses the file as an invalid
+  module and the provisioning call still answers 200.
 
 The README of [`Jahia/mfa-community-parent`](https://github.com/Jahia/mfa-community-parent)
 describes each configuration key that this file names.
