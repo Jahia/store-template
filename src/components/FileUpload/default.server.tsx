@@ -47,6 +47,7 @@ jahiaComponent(
     };
     const gitLabels = {
       urlLabel: t("upload.git.urlLabel"),
+      branchLabel: t("upload.git.branchLabel"),
       submit: t("upload.git.submit"),
       submitting: t("upload.git.submitting"),
       missingUrl: t("upload.git.missingUrl"),

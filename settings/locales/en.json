@@ -82,6 +82,7 @@
     "git": {
       "intro": "Or register a git repository: the store reads its store.json and the versions it lists.",
       "urlLabel": "Git repository (https link)",
+      "branchLabel": "Branch that holds store.json (optional)",
       "submit": "Register repository",
       "submitting": "Reading the repository…",
       "missingUrl": "Please enter the https link of the repository.",
@@ -320,6 +321,14 @@
       "rejected": "Rejected"
     },
     "dashboard": {
+      "saving": "Saving version",
+      "saved": "Saved: version",
+      "version": "Version",
+      "status": "Status",
+      "checkAll": "Check all",
+      "declineReason": "Declined reason",
+      "decline": "Decline",
+      "refreshVersion": "Refresh",
       "forbidden": "The validation dashboard is for store administrators.",
       "waiting": "Waiting for validation",
       "rejected": "Rejected",

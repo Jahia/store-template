@@ -3,6 +3,7 @@ import styles from "~/components/forge/upload.module.css";
 
 interface GitRepositoryLabels {
   urlLabel: string;
+  branchLabel: string;
   submit: string;
   submitting: string;
   missingUrl: string;
@@ -59,7 +60,8 @@ function parseResult(body: string): { error?: string; module?: string } {
 /**
  * "Register a git repository" form on the My modules page, client island.
  *
- * A store developer pastes the HTTPS URL of a repository that holds a store.json; the store
+ * A store developer pastes the HTTPS URL of a repository that holds a store.json, and may name
+ * the branch that holds it; the store
  * reads it and lists it as a git-backed module, read-only, with the versions the store.json
  * lists. The page reloads on success so the new module shows in the list below.
  */
@@ -67,6 +69,7 @@ export default function GitRepositoryForm({ actionUrl, backUrl, labels }: Readon
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [message, setMessage] = useState("");
   const [url, setUrl] = useState("");
+  const [branch, setBranch] = useState("");
   // Hydration-ready signal (mirrors FileUploadForm): SSR omits it, set after mount.
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -83,6 +86,7 @@ export default function GitRepositoryForm({ actionUrl, backUrl, labels }: Readon
     try {
       const data = new URLSearchParams();
       data.set("gitUrl", value);
+      if (branch.trim()) data.set("branch", branch.trim());
       const res = await postForm(actionUrl, data);
       const result = parseResult(res.body);
       if (result.error) {
@@ -127,6 +131,17 @@ export default function GitRepositoryForm({ actionUrl, backUrl, labels }: Readon
           size={60}
           value={url}
           onChange={(e) => setUrl(e.target.value)}
+        />
+      </div>
+      <div className={styles.field}>
+        <label htmlFor="git-repository-branch">{labels.branchLabel}</label>
+        <input
+          id="git-repository-branch"
+          type="text"
+          name="branch"
+          size={30}
+          value={branch}
+          onChange={(e) => setBranch(e.target.value)}
         />
       </div>
       <button type="submit" className={styles.btn} disabled={status === "submitting"}>

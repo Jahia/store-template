@@ -147,15 +147,16 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const videoNode = node.hasNode("video") ? node.getNode("video") : null;
   const { provider: videoProvider, identifier: videoId } = videoSettings(videoNode);
   // A git-backed module is read from its repository (jahia-store docs/git-backed-modules.md):
-  // nothing on it is edited here, and the developer who registered it, or a store
-  // administrator, refreshes it from the repository instead.
+  // nothing on it is edited here. The developer who registered it, the administrator of the
+  // store and a store administrator refresh it from the repository, or remove it from the store.
   const gitBacked = isExternalNode(node);
   const canEdit = node.hasPermission("jcr:write") && !gitBacked;
   const canRefresh =
     gitBacked &&
     renderContext.isLoggedIn() &&
     (str(node, "jcr:createdBy") === renderContext.getUser().getUsername() ||
-      renderContext.getSite().hasPermission("siteAdminForgeSettings"));
+      renderContext.getSite().hasPermission("siteAdminForgeSettings") ||
+      renderContext.getSite().hasPermission("jahiaForgeModerateModule"));
   const nodeUrl = buildNodeUrl(node).replace(/\.html$/, "");
   const refreshActionUrl = `${nodeUrl}.refreshGitModule.do`;
   const GIT_LABELS = {

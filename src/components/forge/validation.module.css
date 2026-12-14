@@ -263,3 +263,69 @@
 .empty {
   color: var(--color-text-muted);
 }
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.8rem;
+  font-size: 0.9rem;
+}
+
+.table th,
+.table td {
+  border-bottom: 1px solid var(--color-border, #dde3ec);
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.table input[data-rejected="true"] {
+  outline: 2px solid var(--color-danger, #c0392b);
+}
+
+.feedback {
+  min-height: 1.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.feedback[data-validation-feedback="saved"] {
+  color: var(--color-success, #1e8449);
+}
+
+.rowBusy {
+  opacity: 0.6;
+}
+
+.rowSaved {
+  background: var(--color-success-soft, #e8f6ee);
+  transition: background 0.6s;
+}
+
+.spinner {
+  display: inline-block;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--color-border, #dde3ec);
+  border-top-color: var(--color-primary, #0a6ed1);
+  border-radius: 50%;
+  animation: validation-spin 0.7s linear infinite;
+}
+
+@keyframes validation-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

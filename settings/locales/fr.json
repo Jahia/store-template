@@ -82,6 +82,7 @@
     "git": {
       "intro": "Ou enregistrez un dépôt git : le store lit son store.json et les versions qu'il liste.",
       "urlLabel": "Dépôt git (lien https)",
+      "branchLabel": "Branche qui contient store.json (facultatif)",
       "submit": "Enregistrer le dépôt",
       "submitting": "Lecture du dépôt…",
       "missingUrl": "Veuillez saisir le lien https du dépôt.",
@@ -320,6 +321,14 @@
       "rejected": "Refusée"
     },
     "dashboard": {
+      "saving": "Enregistrement de la version",
+      "saved": "Enregistré : version",
+      "version": "Version",
+      "status": "Statut",
+      "checkAll": "Tout valider",
+      "declineReason": "Motif du refus",
+      "decline": "Refuser",
+      "refreshVersion": "Actualiser",
       "forbidden": "Le tableau de bord des validations est réservé aux administrateurs du store.",
       "waiting": "En attente de validation",
       "rejected": "Refusées",

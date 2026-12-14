@@ -5,15 +5,17 @@ import { StatusBadge } from "~/components/forge/ValidationBadge";
 import { validationLabels } from "~/components/forge/validationLabels";
 import { validationsOf, versionNodeOf, type Validation } from "~/components/forge/validation";
 import ValidationCheckAnswer from "~/components/forge/ValidationCheckAnswer.client";
-import InvalidateVersionButton from "~/components/forge/InvalidateVersionButton.client";
+import ValidationModuleTable from "~/components/forge/ValidationModuleTable.client";
+import { isExternalNode } from "~/components/forge/nodeProps";
 
 const MODERATE_PERMISSION = "jahiaForgeModerateModule";
 
 /**
  * The validation dashboard of a store (jnt:forgeValidationDashboard), for its administrators:
- * the versions waiting for a check or a review, with the prompt of each manual check and a box
- * for its answer; the rejected versions with their reasons; the approved ones, each with a
- * control that invalidates it (jahia-store docs/validation.md).
+ * one entry per module, with a table of its versions. A line holds one checkbox per step of the
+ * validation, "Check all", the reason a version is declined with, and a refresh of the version.
+ * Under the table, a version that waits shows the prompt of each manual check and a box for the
+ * answer of the assistant (jahia-store docs/validation.md).
  */
 jahiaComponent(
   {
@@ -34,9 +36,13 @@ jahiaComponent(
     const session = currentNode.getSession();
     const labels = validationLabels(t);
     const records = validationsOf(session, siteKey);
-    const waiting = records.filter((r) => r.status === "pending" || r.status === "review");
-    const rejected = records.filter((r) => r.status === "rejected");
-    const approved = records.filter((r) => r.status === "approved");
+    // One entry per module, by name; its versions the newest first.
+    const modules = new Map<string, Validation[]>();
+    for (const record of records) {
+      modules.set(record.moduleName, [...(modules.get(record.moduleName) ?? []), record]);
+    }
+    const moduleNames = [...modules.keys()].sort((a, b) => a.localeCompare(b));
+    const newestFirst = (a: Validation, b: Validation) => b.version.localeCompare(a.version, undefined, { numeric: true });
 
     const answerLabels = {
       prompt: t("validation.dashboard.prompt"),
@@ -47,110 +53,130 @@ jahiaComponent(
       recording: t("validation.dashboard.recording"),
       error: t("validation.error"),
     };
-    const invalidateLabels = {
-      invalidate: t("validation.dashboard.invalidate"),
-      reasonPlaceholder: t("validation.dashboard.reasonPlaceholder"),
-      confirm: t("validation.dashboard.confirmInvalidate"),
-      cancel: t("validation.dashboard.cancel"),
-      invalidating: t("validation.dashboard.invalidating"),
+    const tableLabels = {
+      version: t("validation.dashboard.version"),
+      status: t("validation.dashboard.status"),
+      checkAll: t("validation.dashboard.checkAll"),
+      declineReason: t("validation.dashboard.declineReason"),
+      decline: t("validation.dashboard.decline"),
+      refresh: t("validation.dashboard.refreshVersion"),
+      working: t("validation.requesting"),
+      saving: t("validation.dashboard.saving"),
+      saved: t("validation.dashboard.saved"),
       error: t("validation.error"),
+      statuses: labels.statuses,
     };
 
-    const moduleUrl = (record: Validation): string | null => {
+    const moduleNodeOf = (record: Validation) => {
       const node = versionNodeOf(session, siteKey, record);
       try {
-        return node ? buildNodeUrl(node.getParent() as never) : null;
+        return node ? (node.getParent() as never) : null;
       } catch {
         return null;
       }
     };
 
-    const Record = ({ record }: { record: Validation }) => {
-      const url = moduleUrl(record);
+    /** What a version that waits needs beside its line: the comments of its checks and the prompts to answer. */
+    const Details = ({ record }: { record: Validation }) => (
+      <details
+        className={styles.record}
+        data-validation-details={`${record.moduleName}/${record.version}`}
+        open={record.status === "review" || record.status === "pending"}
+      >
+        <summary className={styles.recordHead}>
+          <span className={styles.recordTitle}>{record.version}</span>
+          <StatusBadge status={record.status} label={labels.statuses[record.status]} />
+          <span className={styles.meta}>
+            {t("validation.dashboard.requestedBy", { user: record.requestedBy, date: record.requestedAt })}
+          </span>
+        </summary>
+        {record.reason && (
+          <p className={styles.reason}>
+            <strong>{labels.reason}</strong> {record.reason}
+          </p>
+        )}
+        <ul className={styles.checks}>
+          {record.checks.map((check) => (
+            <li key={check.key} className={styles.check} data-validation-check-details={check.key}>
+              <span className={styles.checkLabel}>{check.label}</span>
+              <StatusBadge status={check.status} label={labels.statuses[check.status]} />
+              {check.updatedAt && (
+                <span className={styles.meta}>
+                  {check.updatedBy} · {check.updatedAt}
+                </span>
+              )}
+              {check.comments.length > 0 && (
+                <ul className={styles.comments}>
+                  {check.comments.map((comment, i) => (
+                    <li key={i}>{comment}</li>
+                  ))}
+                </ul>
+              )}
+              {check.status === "review" && check.prompt && (
+                <div style={{ flexBasis: "100%" }}>
+                  <Island
+                    component={ValidationCheckAnswer}
+                    props={{
+                      siteKey,
+                      moduleName: record.moduleName,
+                      version: record.version,
+                      checkKey: check.key,
+                      prompt: check.prompt,
+                      labels: answerLabels,
+                    }}
+                  />
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </details>
+    );
+
+    const Module = ({ name }: { name: string }) => {
+      const versions = [...(modules.get(name) ?? [])].sort(newestFirst);
+      const node = moduleNodeOf(versions[0]);
+      let url: string | null = null;
+      try {
+        url = node ? buildNodeUrl(node) : null;
+      } catch {
+        url = null;
+      }
+      // The steps of the store, read from the record that holds the most of them.
+      const widest = versions.reduce((a, b) => (b.checks.length > a.checks.length ? b : a), versions[0]);
       return (
-        <article className={styles.record} data-validation-record={`${record.moduleName}/${record.version}`} data-validation-status={record.status}>
-          <div className={styles.recordHead}>
-            <span className={styles.recordTitle}>
-              {url ? <a href={url}>{record.moduleName}</a> : record.moduleName} {record.version}
-            </span>
-            <StatusBadge status={record.status} label={labels.statuses[record.status]} />
-            <span className={styles.meta}>
-              {t("validation.dashboard.requestedBy", { user: record.requestedBy, date: record.requestedAt })}
-            </span>
-            {record.artifactUrl && (
-              <a className={styles.meta} href={record.artifactUrl}>
-                {t("validation.dashboard.artifact")}
-              </a>
-            )}
-          </div>
-          {record.reason && (
-            <p className={styles.reason}>
-              <strong>{labels.reason}</strong> {record.reason}
-            </p>
-          )}
-          <ul className={styles.checks}>
-            {record.checks.map((check) => (
-              <li key={check.key} className={styles.check} data-validation-check={check.key}>
-                <span className={styles.checkLabel}>{check.label}</span>
-                <StatusBadge status={check.status} label={labels.statuses[check.status]} />
-                {check.updatedAt && (
-                  <span className={styles.meta}>
-                    {check.updatedBy} · {check.updatedAt}
-                  </span>
-                )}
-                {check.comments.length > 0 && (
-                  <ul className={styles.comments}>
-                    {check.comments.map((comment, i) => (
-                      <li key={i}>{comment}</li>
-                    ))}
-                  </ul>
-                )}
-                {check.status === "review" && check.prompt && (
-                  <div style={{ flexBasis: "100%" }}>
-                    <Island
-                      component={ValidationCheckAnswer}
-                      props={{
-                        siteKey,
-                        moduleName: record.moduleName,
-                        version: record.version,
-                        checkKey: check.key,
-                        prompt: check.prompt,
-                        labels: answerLabels,
-                      }}
-                    />
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-          {record.status !== "rejected" && (
-            <Island
-              component={InvalidateVersionButton}
-              props={{ siteKey, moduleName: record.moduleName, version: record.version, labels: invalidateLabels }}
-            />
-          )}
-        </article>
+        <section className={styles.section} data-validation-module={name}>
+          <h2>{url ? <a href={url}>{name}</a> : name}</h2>
+          <Island
+            component={ValidationModuleTable}
+            props={{
+              siteKey,
+              moduleName: name,
+              gitBacked: node ? isExternalNode(node) : false,
+              steps: widest.checks.map(({ key, label }) => ({ key, label })),
+              versions: versions.map((record) => ({
+                version: record.version,
+                status: record.status,
+                reason: record.reason,
+                checks: record.checks.map(({ key, status, comments }) => ({ key, status, comments })),
+              })),
+              labels: tableLabels,
+            }}
+          />
+          {versions.map((record) => (
+            <Details key={record.version} record={record} />
+          ))}
+        </section>
       );
     };
 
-    const Section = ({ id, title, items }: { id: string; title: string; items: Validation[] }) => (
-      <section className={styles.section} data-validation-section={id}>
-        <h2>
-          {title} ({items.length})
-        </h2>
-        {items.length === 0 ? (
-          <p className={styles.empty}>{t("validation.dashboard.empty")}</p>
-        ) : (
-          items.map((record) => <Record key={`${record.moduleName}/${record.version}`} record={record} />)
-        )}
-      </section>
-    );
-
     return (
       <div className={styles.dashboard} data-validation-dashboard="">
-        <Section id="waiting" title={t("validation.dashboard.waiting")} items={waiting} />
-        <Section id="rejected" title={t("validation.dashboard.rejected")} items={rejected} />
-        <Section id="approved" title={t("validation.dashboard.approved")} items={approved} />
+        {moduleNames.length === 0 ? (
+          <p className={styles.empty}>{t("validation.dashboard.empty")}</p>
+        ) : (
+          moduleNames.map((name) => <Module key={name} name={name} />)
+        )}
       </div>
     );
   },
