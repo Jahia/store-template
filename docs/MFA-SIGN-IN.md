@@ -129,3 +129,6 @@ public edge.
 | Sign in with a user who has no authenticator. | The sign-in page shows the enrollment steps. |
 | Send a POST with a valid username and password to `/cms/login`. | Jahia redirects to the sign-in page and opens no session. |
 | Open the sign-in page with the header `X-Jahia-Edge: public`. | The page shows the notice, and no form. |
+
+The Cypress spec `43-mfaSignIn.cy.ts` runs these checks on a test site, with an ordinary user. The
+spec is in the folder `tests/cypress/e2e` of the `jahia-store` repository.
