@@ -94,6 +94,10 @@ export interface VersionCardProps {
   publishBlocked?: string | null;
   /** Owner-only control that starts the checks or runs them again (omitted for visitors). */
   validationControl?: { siteKey: string; moduleName: string; labels: RequestValidationLabels } | null;
+  /** Owner-declared security information of this version. */
+  security: VersionSecurity;
+  securityLabels: SecurityBadgeLabels;
+  securityControl?: VersionSecurityControl | null;
 }
 
 /** Presentational card for one module/package version (changelog is sanitized richtext). */
@@ -120,6 +124,9 @@ export function VersionCard({
   validationSteps,
   publishBlocked,
   validationControl,
+  security,
+  securityLabels,
+  securityControl,
 }: Readonly<VersionCardProps>): JSX.Element {
   // The checks run again on demand once they are done or failed, never while one waits.
   const validationAction =

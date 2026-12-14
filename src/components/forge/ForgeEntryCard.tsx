@@ -38,7 +38,7 @@ export function ForgeEntryCard({
       className={styles.card}
       href={detailUrl}
       data-forge-card=""
-      data-status={status || ""}
+      data-status={status?.value ?? ""}
       data-source={source?.kind || "local"}
       data-title={title.toLowerCase()}
       data-categories={categories.join("|")}

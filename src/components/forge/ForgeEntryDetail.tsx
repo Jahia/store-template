@@ -9,7 +9,7 @@ import type { JCRNodeWrapper, JCRSessionWrapper } from "org.jahia.services.conte
 import { useTranslation } from "react-i18next";
 import clsx from "clsx";
 import styles from "./detail.module.css";
-import { forgeAuthor, forgeCategoryNames, forgeIconUrl } from "./forgeCard";
+import { forgeAuthor, forgeCategoryNames, forgeIconUrl, isMediaFile } from "./forgeCard";
 import { str, bool, strValues, isExternalNode, jcrWorkspace } from "./nodeProps";
 import { sanitizeHtml } from "./sanitizeHtml";
 import {
@@ -180,6 +180,10 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const versions = sortedVersionNodes(node).filter((v) => editor || bool(v, "published"));
   // Where the browser goes once the module is removed: the My modules page of the site.
   const myModulesUrl = `${renderContext.getSite().getPath()}/home/my-modules.html`;
+  // The Versions popup renders one page of these, selected by the URL (SEC-857). The header count,
+  // the release date and the latest download still read the whole list.
+  const versionsParam = renderContext.getRequest().getParameter(VERSIONS_PAGE_PARAM);
+  const versionPage = pageOf(versions, versionsParam, VERSIONS_PAGE_SIZE);
   const language = currentResource.getLocale().getLanguage();
   const published = bool(node, "published");
   const workspace = jcrWorkspace(node);

@@ -2,7 +2,8 @@ import { jahiaComponent, useServerContext } from "@jahia/javascript-modules-libr
 import type { JCRNodeWrapper } from "org.jahia.services.content";
 import { useTranslation } from "react-i18next";
 import { VersionCard } from "~/components/forge/VersionCard";
-import { bool, str, isExternalNode, jcrWorkspace, releaseDay } from "~/components/forge/nodeProps";
+import { bool, str, strValues, isExternalNode, jcrWorkspace, releaseDay } from "~/components/forge/nodeProps";
+import { isSeverity, SECURITY_SEVERITIES, type VersionSecurity } from "~/components/forge/versionSecurity";
 import { sanitizeHtml } from "~/components/forge/sanitizeHtml";
 import { MAX_CHANGELOG_LENGTH } from "~/components/forge/richtextLimits";
 import { requiredJahiaVersion, versionDownloadUrl } from "~/components/forge/versions";
@@ -98,6 +99,15 @@ const VersionView = (_props: object, { currentNode }: { currentNode: JCRNodeWrap
     ? validationOf(currentNode.getSession(), siteKey, module.getName(), versionNumber)
     : undefined;
   const approved = validation?.status === "approved";
+  // Module versions only: packages carry no security properties.
+  const isModuleVersion = currentNode.isNodeType("jnt:forgeModuleVersion");
+  const severity = str(currentNode, "securitySeverity");
+  const security: VersionSecurity = {
+    flagged: isModuleVersion && bool(currentNode, "securityFix"),
+    severity: isSeverity(severity) ? severity : "",
+    references: strValues(currentNode, "securityReferences"),
+    note: str(currentNode, "securityNote"),
+  };
   return (
     <VersionCard
       versionNumber={versionNumber}

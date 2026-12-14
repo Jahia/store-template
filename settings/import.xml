@@ -50,6 +50,19 @@
                         <dashboard jcr:primaryType="jnt:forgeValidationDashboard"/>
                     </main>
                 </validations>
+                <!-- Defines each module status (template "statuses"). The Status filter and the
+                     status badge of a module page link to it. -->
+                <module-statuses j:templateName="statuses" jcr:primaryType="jnt:page">
+                    <j:translation_en jcr:language="en"
+                                      jcr:primaryType="jnt:translation"
+                                      jcr:mixinTypes="mix:title"
+                                      jcr:title="Module statuses"/>
+                    <j:translation_fr jcr:language="fr"
+                                      jcr:primaryType="jnt:translation"
+                                      jcr:mixinTypes="mix:title"
+                                      jcr:title="Statuts des modules"/>
+                    <main jcr:primaryType="jnt:contentList"/>
+                </module-statuses>
             </home>
 
             <contents jcr:primaryType="jnt:contentFolder">

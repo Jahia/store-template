@@ -1,6 +1,6 @@
 import { buildNodeUrl, getChildNodes, getNodesByJCRQuery } from "@jahia/javascript-modules-library";
 import type { JCRNodeWrapper, JCRSessionWrapper } from "org.jahia.services.content";
-import { bool, releaseStamp, sql } from "./nodeProps";
+import { bool, releaseStamp, sql, str } from "./nodeProps";
 
 function parseVersion(v: string): number[] {
   return (v || "").split(/\D+/).filter(Boolean).map(Number);
