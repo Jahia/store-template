@@ -11,7 +11,9 @@
       "username": "Nom d'utilisateur",
       "password": "Mot de passe",
       "invalidCredentials": "Nom d'utilisateur ou mot de passe incorrect.",
-      "accountLocked": "Ce compte est verrouillé. Contactez un administrateur."
+      "accountLocked": "Ce compte est verrouillé. Contactez un administrateur.",
+      "unavailable": "La connexion n'est pas disponible depuis ce réseau.",
+      "backToStore": "Retour au store"
     },
     "menu": {
       "open": "Ouvrir le menu",

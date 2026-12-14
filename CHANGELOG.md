@@ -18,6 +18,12 @@ dependency `jahia-store=[5.3,6)`.
   and the status badge of a module page shows the short definition on hover and focus, and links to the full
   definition. An existing store gets the page, the filter link and the badge link once an administrator creates
   and publishes a page on that template.
+- **Sign-in page for multi-factor authentication.** A new page template, *Store page (sign-in, no header or
+  footer)*, hosts a sign-in component that brings its own landmarks, such as the one of `mfa-factors-login-ui`.
+  When a login URL provider supplies a sign-in page, the header links to that page in place of its sign-in
+  form, and returns to the current page after sign-in. A store with no sign-in page keeps the form. A request
+  from the public edge gets a notice on the sign-in page in place of the component.
+  [docs/MFA-SIGN-IN.md](./docs/MFA-SIGN-IN.md) gives the setup.
 
 ## 5.1.0 (2026-11-18)
 
