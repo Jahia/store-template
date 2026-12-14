@@ -4,8 +4,15 @@ import CategorySelect, { type CategoryOption } from "./CategorySelect";
 
 export type { CategoryOption } from "./CategorySelect";
 
+export interface StatusOption {
+  value: string;
+  label: string;
+}
+
 export interface MetadataLabels {
   status: string;
+  /** The empty choice of a module that holds no status, so that a pick of the first status saves. */
+  statusNone: string;
   category: string;
   noCategories: string;
   /** Placeholder for the category "add" dropdown. */
@@ -18,7 +25,7 @@ export interface MetadataLabels {
 
 interface MetadataFieldsProps {
   statusValue: string;
-  statusOptions: string[];
+  statusOptions: StatusOption[];
   onStatusChange: (value: string) => void;
   categoryOptions: CategoryOption[];
   selectedCategories: string[];
@@ -27,10 +34,6 @@ interface MetadataFieldsProps {
   onTagsChange: (tags: string[]) => void;
   labels: MetadataLabels;
 }
-
-/** Title-case a lowercase choicelist value ("supported" → "Supported"). */
-const titleCase = (value: string): string =>
-  value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
 
 /**
  * Metadata controls for the General tab: the module's status (choicelist),
@@ -59,9 +62,14 @@ export default function MetadataFields({
           value={statusValue}
           onChange={(e) => onStatusChange(e.target.value)}
         >
+          {statusValue === "" && (
+            <option value="" disabled>
+              {labels.statusNone}
+            </option>
+          )}
           {statusOptions.map((option) => (
-            <option key={option} value={option}>
-              {titleCase(option)}
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </select>

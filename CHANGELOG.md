@@ -1,5 +1,24 @@
 # Changelog
 
+## 5.2.0 (unreleased)
+
+**Requires `jahia-store` 5.3.0**, which defines the module status types. The template set declares the
+dependency `jahia-store=[5.3,6)`.
+
+### Added
+
+- **Statuses as content.** The Status filter, the status badge, the module editor and the Information rail
+  read the module statuses of the store, in *contents/module-statuses*, and show their titles. A status that
+  an administrator edits in jContent shows once it is published, with no release. A new store gets five
+  statuses, with English and French texts, from the import of the template set. An existing store imports
+  them once, as the changelog of `jahia-store` 5.3.0 states.
+- **Community (reviewed) status**, with an accent badge and a medal icon.
+- **Status definitions.** A new page template, *Store page (module statuses)*, shows the rich-text definition
+  of each status, and a new store gets a *Module statuses* page on it. The Status filter links to that page,
+  and the status badge of a module page shows the short definition on hover and focus, and links to the full
+  definition. An existing store gets the page, the filter link and the badge link once an administrator creates
+  and publishes a page on that template.
+
 ## 5.1.0 (2026-11-18)
 
 **Requires `jahia-store` 5.2.0**, which defines the version security properties, the security advisories

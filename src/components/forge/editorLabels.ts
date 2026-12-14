@@ -87,6 +87,7 @@ export function buildEditorLabels(t: (key: string, options?: Record<string, unkn
     },
     metadata: {
       status: t("editor.metadata.status"),
+      statusNone: t("editor.metadata.statusNone"),
       category: t("editor.metadata.category"),
       noCategories: t("editor.metadata.noCategories"),
       categoryAdd: t("editor.metadata.categoryAdd"),
