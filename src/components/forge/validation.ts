@@ -72,6 +72,29 @@ function readValidation(node: JCRNodeWrapper): Validation {
  * of the newest record of the site, which every record of the store carries alike. Empty when
  * the site holds no record yet.
  */
+/**
+ * The folders that hold the records of the modules of a store, one per module: under
+ * contents/validations, and under the folder of the company that holds the data of a module,
+ * companies/<company>/modules/<module>/validations.
+ */
+function moduleFolders(session: JCRSessionWrapper, siteKey: string): JCRNodeWrapper[] {
+  const folders: JCRNodeWrapper[] = [];
+  const children = (path: string): JCRNodeWrapper[] => {
+    const nodes: JCRNodeWrapper[] = [];
+    if (!session.nodeExists(path)) return nodes;
+    const iterator = session.getNode(path).getNodes();
+    while (iterator.hasNext()) nodes.push(iterator.nextNode() as unknown as JCRNodeWrapper);
+    return nodes;
+  };
+  folders.push(...children(`/sites/${siteKey}/contents/validations`));
+  for (const company of children(`/sites/${siteKey}/companies`)) {
+    for (const module of children(`${company.getPath()}/modules`)) {
+      if (module.hasNode("validations")) folders.push(module.getNode("validations") as unknown as JCRNodeWrapper);
+    }
+  }
+  return folders;
+}
+
 export function storeSteps(session: JCRSessionWrapper, siteKey: string): { key: string; label: string; description: string }[] {
   const latest = validationsOf(session, siteKey)[0];
   return latest ? latest.checks.map(({ key, label, description }) => ({ key, label, description })) : [];
@@ -85,24 +108,25 @@ export function validationOf(
   version: string,
 ): Validation | null {
   if (!/^[A-Za-z0-9._-]+$/.test(moduleName) || !/^[A-Za-z0-9._-]+$/.test(version)) return null;
-  const path = `/sites/${siteKey}/contents/validations/${moduleName}/${version}`;
   try {
-    if (!session.nodeExists(path)) return null;
-    return readValidation(session.getNode(path));
+    for (const folder of moduleFolders(session, siteKey)) {
+      const inFolder = `${folder.getPath()}/${version}`;
+      if (!session.nodeExists(inFolder)) continue;
+      // The folder of a module of a company is named after its group id too: the record names the module.
+      const record = readValidation(session.getNode(inFolder));
+      if (record.moduleName === moduleName) return record;
+    }
   } catch {
-    return null;
+    // An unreadable folder reads as no record.
   }
+  return null;
 }
 
 /** Every validation record of a site, the newest request first. */
 export function validationsOf(session: JCRSessionWrapper, siteKey: string): Validation[] {
-  const folder = `/sites/${siteKey}/contents/validations`;
   const records: Validation[] = [];
   try {
-    if (!session.nodeExists(folder)) return records;
-    const modules = session.getNode(folder).getNodes();
-    while (modules.hasNext()) {
-      const module = modules.nextNode() as unknown as JCRNodeWrapper;
+    for (const module of moduleFolders(session, siteKey)) {
       const versions = module.getNodes();
       while (versions.hasNext()) {
         const version = versions.nextNode() as unknown as JCRNodeWrapper;

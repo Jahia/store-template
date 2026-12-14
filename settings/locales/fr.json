@@ -82,6 +82,7 @@
     "git": {
       "intro": "Ou enregistrez un dépôt git : le store lit son store.json et les versions qu'il liste.",
       "urlLabel": "Dépôt git (lien https)",
+      "groupLabel": "Groupe pour lequel le module est enregistré",
       "branchLabel": "Branche qui contient store.json (facultatif)",
       "submit": "Enregistrer le dépôt",
       "submitting": "Lecture du dépôt…",

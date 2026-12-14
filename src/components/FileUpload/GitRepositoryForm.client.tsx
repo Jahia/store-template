@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
+import { gqlRequest } from "~/lib/graphql";
 import styles from "~/components/forge/upload.module.css";
 
 interface GitRepositoryLabels {
   urlLabel: string;
   branchLabel: string;
+  /** Label of the dropdown of the groups the module is registered for. */
+  groupLabel: string;
   submit: string;
   submitting: string;
   missingUrl: string;
@@ -15,9 +18,29 @@ interface GitRepositoryFormProps {
   actionUrl: string;
   /** Where to send the user once the repository is registered (the My modules page). */
   backUrl: string;
+  /** The key of the store, to read the groups of the user that a company names. */
+  siteKey: string;
   /** Translated labels, computed server-side and passed in (survive hydration). */
   labels: GitRepositoryLabels;
 }
+
+interface CompanyGroup {
+  group: string;
+  companyId: string;
+  companyName: string;
+}
+
+const MY_GROUPS = /* GraphQL */ `
+  query MyCompanyGroups($siteKey: String!) {
+    forge {
+      myCompanyGroups(siteKey: $siteKey) {
+        group
+        companyId
+        companyName
+      }
+    }
+  }
+`;
 
 /**
  * POST a form-encoded body via XMLHttpRequest, so Jahia's CSRF guard attaches the per-page
@@ -64,15 +87,37 @@ function parseResult(body: string): { error?: string; module?: string } {
  * the branch that holds it; the store
  * reads it and lists it as a git-backed module, read-only, with the versions the store.json
  * lists. The page reloads on success so the new module shows in the list below.
+ *
+ * A user who belongs to groups that a company of the store names chooses the group the module is
+ * registered for: the company of that group takes the data of the module.
  */
-export default function GitRepositoryForm({ actionUrl, backUrl, labels }: Readonly<GitRepositoryFormProps>) {
+export default function GitRepositoryForm({ actionUrl, backUrl, siteKey, labels }: Readonly<GitRepositoryFormProps>) {
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [message, setMessage] = useState("");
   const [url, setUrl] = useState("");
   const [branch, setBranch] = useState("");
   // Hydration-ready signal (mirrors FileUploadForm): SSR omits it, set after mount.
   const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
+  const [groups, setGroups] = useState<CompanyGroup[]>([]);
+  const [group, setGroup] = useState("");
+  useEffect(() => {
+    let alive = true;
+    gqlRequest<{ forge: { myCompanyGroups: CompanyGroup[] | null } }>(MY_GROUPS, { siteKey })
+      .then((data) => {
+        const mine = data.forge.myCompanyGroups ?? [];
+        if (alive) {
+          setGroups(mine);
+          setGroup(mine.length > 0 ? mine[0].group : "");
+        }
+      })
+      .catch(() => {
+        // No list: the form posts no group, and the store answers with the reason when it needs one.
+      })
+      .finally(() => alive && setReady(true));
+    return () => {
+      alive = false;
+    };
+  }, [siteKey]);
 
   const handleSubmit = async () => {
     const value = url.trim();
@@ -87,6 +132,7 @@ export default function GitRepositoryForm({ actionUrl, backUrl, labels }: Readon
       const data = new URLSearchParams();
       data.set("gitUrl", value);
       if (branch.trim()) data.set("branch", branch.trim());
+      if (group) data.set("companyGroup", group);
       const res = await postForm(actionUrl, data);
       const result = parseResult(res.body);
       if (result.error) {
@@ -144,6 +190,18 @@ export default function GitRepositoryForm({ actionUrl, backUrl, labels }: Readon
           onChange={(e) => setBranch(e.target.value)}
         />
       </div>
+      {groups.length > 0 && (
+        <div className={styles.field}>
+          <label htmlFor="git-repository-group">{labels.groupLabel}</label>
+          <select id="git-repository-group" name="companyGroup" value={group} onChange={(e) => setGroup(e.target.value)}>
+            {groups.map((g) => (
+              <option key={`${g.companyId}/${g.group}`} value={g.group}>
+                {g.group} — {g.companyName}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <button type="submit" className={styles.btn} disabled={status === "submitting"}>
         {status === "submitting" ? labels.submitting : labels.submit}
       </button>

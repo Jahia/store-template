@@ -48,6 +48,7 @@ jahiaComponent(
     const gitLabels = {
       urlLabel: t("upload.git.urlLabel"),
       branchLabel: t("upload.git.branchLabel"),
+      groupLabel: t("upload.git.groupLabel"),
       submit: t("upload.git.submit"),
       submitting: t("upload.git.submitting"),
       missingUrl: t("upload.git.missingUrl"),
@@ -58,7 +59,7 @@ jahiaComponent(
       <>
         <Island component={FileUploadForm} props={{ actionUrl, backUrl: back, accept: ".jar,.tgz", labels }} />
         <p className={styles.note}>{t("upload.git.intro")}</p>
-        <Island component={GitRepositoryForm} props={{ actionUrl: gitActionUrl, backUrl: back, labels: gitLabels }} />
+        <Island component={GitRepositoryForm} props={{ actionUrl: gitActionUrl, backUrl: back, siteKey: renderContext.getSite().getSiteKey(), labels: gitLabels }} />
       </>
     );
   },
