@@ -61,7 +61,8 @@ Do these steps in this order. The last step is the one that makes the second fac
 5. Publish the page.
 6. Open the page in a private browser window. The page must show the sign-in form to a visitor
    who is not signed in.
-7. Set the configuration of the next section, except `enforcedFactors`.
+7. Set the configuration of the next section, except `enforcedFactors`. This includes the file
+   of the site, which enables TOTP on the site of the store.
 8. Flush the HTML cache in the server administration.
 9. Open the store in a private browser window. The header must show a link to the sign-in page,
    and the link must return to the store after sign-in.
@@ -87,6 +88,11 @@ competes with the provider of `mfa-factors-extensions`.
 siteKey=<siteKey>
 totp.enabled=true
 ```
+
+The page **MFA Community → Two-factor authentication** of the site administration writes this
+file. `mfa-factors-extensions` redirects
+`/cms/login` to the sign-in page only when a site has the enforced factor enabled, so set this
+file before `enforcedFactors`.
 
 `org.jahia.modules.mfa.extensions.cfg`:
 
@@ -141,6 +147,7 @@ This rule belongs to the configuration of the reverse proxy, which this module d
 | Read the navigation of the header. | The navigation does not list the sign-in page. |
 | Follow the link from a module page and sign in. | The browser returns to the same module page. |
 | Sign in with a user who has no authenticator. | The sign-in page shows the enrollment steps. |
+| Open `/cms/login` in a private browser window. | Jahia redirects to the sign-in page. |
 | Send a POST with a valid username and password to `/cms/login`. | Jahia redirects to the sign-in page and opens no session. |
 | Open the sign-in page with the header `X-Jahia-Edge: public`. | The page shows the notice, and no form. |
 | From the internet, send a `upa { mfaInitiate }` mutation to `/modules/graphql`. | The reverse proxy refuses the request. |
