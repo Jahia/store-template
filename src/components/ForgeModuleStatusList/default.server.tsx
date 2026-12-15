@@ -6,7 +6,7 @@ import styles from "~/components/forge/status-guide.module.css";
 
 /**
  * The module statuses of a store, in order, each with its definition. A page shows them through a Content
- * reference to the list, and the Status filter links to that page (statusGuide.ts), as a short definition can.
+ * reference to the list, and the status tooltips link to that page (statusGuide.ts).
  */
 jahiaComponent(
   {

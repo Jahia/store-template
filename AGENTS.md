@@ -69,7 +69,8 @@ See `docs/JS-MODULE-MIGRATION.md` for the full migration history and rationale.
 - **Status guide**: the module statuses live in `contents/module-statuses` (`jnt:forgeModuleStatusList`).
   Its view and the view of each `jnt:forgeModuleStatus` define the statuses. A page shows them through a
   Content reference (`jnt:contentReference`) to the list, never through a page template.
-  `statusGuideUrl` (`forge/statusGuide.ts`) links the Status filter to the page that holds such a reference.
+  `statusGuideUrl` (`forge/statusGuide.ts`) finds the page that holds such a reference, for the links of the
+  status tooltips.
   The seed gives a new store that page. The Status filter, the module editor and the status guide show the
   statuses in the order of the list, which an editor changes in jContent.
 - **Status tooltips**: the short definition (`summary`) of a status is rich text. The status badge of a module
@@ -202,7 +203,7 @@ the shared global
 `#forge-url`/`#forge-id`/`#forge-user`, the module statuses (`[data-status]`, the badge button
 that opens `#detail-status-summary`, its tooltip; the status tooltips `[data-status-tip]` with
 `[data-status-tip-body]`, `[data-tip-open]`, `[data-tip-dismissed]` and the `[data-tips-ready]` flag;
-`[data-status-guide-tip-link]` in the tooltip of the Status label, `[data-status-guide-link]` of the Status filter,
+`[data-status-guide-tip-link]` in the tooltip of the Status label,
 `[data-status-guide]`/`[data-status-definition]` and the `#status-<value>` anchors of the
 views of the status list and of a status), and `[data-account-name]` (the header
 account-name span - spec 25 asserts *which* username a cached page carries, so

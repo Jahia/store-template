@@ -274,11 +274,6 @@ jahiaComponent(
                       </div>
                     );
                   })}
-                {statusGuide && (
-                  <a className={filterStyles.guideLink} href={statusGuide} data-status-guide-link="">
-                    {t("statusGuide.link")}
-                  </a>
-                )}
               </fieldset>
             )}
             {categoryOptions.length > 0 && (
