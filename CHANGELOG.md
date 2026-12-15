@@ -12,15 +12,15 @@ dependency `jahia-store=[5.3,6)`.
   an administrator edits in jContent shows once it is published, with no release. A new store gets five
   statuses, with English and French texts, from the import of the template set. An existing store imports
   them once, as the changelog of `jahia-store` 5.3.0 states.
-- **Status order.** The Status filter lists the statuses in the order of *contents/module-statuses*, as the
-  module editor and the *Module statuses* page do, and no longer by title. An administrator changes that order
-  in jContent. A new store gets Supported, Community (reviewed), Community, Labs and Legacy, in that order.
 - **Community (reviewed) status**, with an accent badge and a medal icon.
 - **Status definitions.** The status list shows the title and the rich-text definition of each status, in
   order. An editor shows it on any page with a Content reference to *contents/module-statuses*, added in the
   page builder. A new store gets a *Module statuses* page that holds that reference. The Status filter links
   to the page of the reference. An existing store gets the filter link once an administrator adds the
   reference to a page and publishes the page.
+- **Status order.** The Status filter lists the statuses in the order of *contents/module-statuses*, as the
+  module editor and the *Module statuses* page do, and no longer by title. An administrator changes that order
+  in jContent. A new store gets Supported, Community (reviewed), Community, Labs and Legacy, in that order.
 - **Status tooltips.** The short definition of a status is rich text. The status badge of a module page and
   each status of the Status filter show it in a tooltip, with its links. The Status label of the filter has a
   tooltip that links to the *Module statuses* page. A tooltip shows on hover, focus or tap, a visitor can move
