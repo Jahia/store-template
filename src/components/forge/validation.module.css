@@ -95,9 +95,12 @@
   --step-color: #9aa5b5; /* grey: not done yet */
   --step-fill: #eef1f5;
   position: relative;
-  flex: 0 0 3.2rem;
+  flex: 1 1 6rem;
+  min-width: 6rem;
   display: flex;
-  padding: 0.2rem 0;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.2rem 0.8rem 0.2rem 0;
 }
 /* The line to the next step, at the height of the markers and in the colour of the step it leaves. */
 .step:not(:last-child)::after {
@@ -140,8 +143,14 @@
   justify-content: center;
 }
 
-/* The text of a step is read by a screen reader and shown as the tooltip of the step, not on the card. */
 .stepBody {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* What a step looks at, its status and its comments: read by a screen reader and shown as the tooltip of the step, not on the card. */
+.stepMore {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -178,7 +187,7 @@
 }
 
 .stepFinal {
-  flex: 0 0 1.6rem;
+  flex: 0 1 6rem;
 }
 
 /* The dashboard */

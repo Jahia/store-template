@@ -45,10 +45,10 @@ interface ValidationStepsProps {
 }
 
 /**
- * The validation of a version as a chain of markers: one per check, in the order of the checks,
- * then the final "Validated" step. A marker is grey until its step runs, orange while it waits
- * for an answer, green once it passes and red when it fails; the last one turns green when every
- * check passed, red when the version is rejected. The name of a step, what it looks at, its
+ * The validation of a version as a chain of steps: one per check, in the order of the checks,
+ * each with its name, then the final "Validated" step. A step is grey until it runs, orange
+ * while it waits for an answer, green once it passes and red when it fails; the last one turns
+ * green when every check passed, red when the version is rejected. What a step looks at, its
  * status and its comments are its tooltip and its text for a screen reader.
  */
 export function ValidationSteps({ validation, steps = [], labels, action }: Readonly<ValidationStepsProps>): JSX.Element {
@@ -80,15 +80,17 @@ export function ValidationSteps({ validation, steps = [], labels, action }: Read
               </span>
               <span className={styles.stepBody}>
                 <span className={styles.stepName}>{check.label}</span>
-                <span className={styles.stepDescription}>{check.description}</span>
-                <span className={styles.stepStatus}>{statusLabel}</span>
-                {comments.length > 0 && (
-                  <ul className={styles.stepComments}>
-                    {comments.map((comment, i) => (
-                      <li key={i}>{comment}</li>
-                    ))}
-                  </ul>
-                )}
+                <span className={styles.stepMore}>
+                  <span className={styles.stepDescription}>{check.description}</span>
+                  <span className={styles.stepStatus}>{statusLabel}</span>
+                  {comments.length > 0 && (
+                    <ul className={styles.stepComments}>
+                      {comments.map((comment, i) => (
+                        <li key={i}>{comment}</li>
+                      ))}
+                    </ul>
+                  )}
+                </span>
               </span>
             </li>
           );
@@ -104,7 +106,7 @@ export function ValidationSteps({ validation, steps = [], labels, action }: Read
           </span>
           <span className={styles.stepBody}>
             <span className={styles.stepName}>{finalState === "failed" ? labels.rejected : labels.validated}</span>
-            {validation?.reason && <span className={styles.stepComments}>{validation.reason}</span>}
+            {validation?.reason && <span className={styles.stepMore}>{validation.reason}</span>}
           </span>
         </li>
       </ol>
