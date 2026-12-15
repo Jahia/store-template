@@ -55,7 +55,8 @@
     }
   },
   "statusGuide": {
-    "tipLink": "The Module statuses page gives the long definition of each status.",
+    "tipText": "The status tells you who builds a module and whether Jahia supports it.",
+    "tipLink": "What each status means",
     "title": "Module statuses",
     "intro": "Each module in the store has a status. The status tells you who builds the module, and whether Jahia supports it.",
     "noDefinition": "This status has no definition yet."

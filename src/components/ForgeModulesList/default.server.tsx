@@ -231,6 +231,7 @@ jahiaComponent(
                         {labels.status}
                       </button>
                       <span id={tipId("status-guide-tip")} className={tipStyles.body} data-status-tip-body="">
+                        {t("statusGuide.tipText")}{" "}
                         <a href={statusGuide} data-status-guide-tip-link="">
                           {t("statusGuide.tipLink")}
                         </a>
