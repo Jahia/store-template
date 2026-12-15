@@ -17,7 +17,7 @@ import Login from "./Login.client";
 import MobileNav from "./MobileNav.client";
 import { SEARCH_SITE_PARAM } from "~/components/forge/searchScope";
 import NavProgress from "./NavProgress.client";
-import { isHttpUrl, isPublicEdge, LOGIN_TEMPLATE_NAME, signInTarget } from "./signIn";
+import { isPublicEdge, isSignInTemplate, signInTarget, signInUrl } from "./signIn";
 
 /**
  * Permission granted only by the "Store administrator" and "Store developer"
@@ -99,8 +99,9 @@ function siteLogoUrl(site: JCRNodeWrapper): string | null {
 
 /**
  * Store site header: brand, primary navigation (the home page's child pages),
- * a module search box, and a login island. Server-rendered chrome shared by
- * every page via Layout.
+ * a module search box, and a sign-in entry: the login island, or a link to a
+ * sign-in page (see signInTarget). Server-rendered chrome shared by every page
+ * via Layout.
  */
 export function Header(): JSX.Element {
   const { t } = useTranslation();
@@ -130,7 +131,7 @@ export function Header(): JSX.Element {
   // from the navigation, wherever an administrator created it.
   const childPages = home
     ? getChildNodes(home, 50).filter(
-        (n) => n.isNodeType("jnt:page") && str(n, "j:templateName") !== LOGIN_TEMPLATE_NAME,
+        (n) => n.isNodeType("jnt:page") && !isSignInTemplate(str(n, "j:templateName")),
       )
     : [];
   const myModulesIds = home ? myModulesPageIds(home, childPages) : new Set<string>();
@@ -186,7 +187,7 @@ export function Header(): JSX.Element {
   // POST to the servlet, so the form could only fail. See signInTarget.
   const loginRedirect = buildNodeUrl(mainNode);
   const signIn = signInTarget(renderContext.getURLGenerator().getLogin(), loginRedirect);
-  const loginUrl = isHttpUrl(signIn.url) ? signIn.url : buildEndpointUrl(signIn.url);
+  const loginUrl = signInUrl(signIn, buildEndpointUrl);
   const logoutUrl = buildEndpointUrl(renderContext.getURLGenerator().getLogout());
 
   // The sign-in entry of a signed-out visitor: none on the public edge, a link when a sign-in

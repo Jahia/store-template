@@ -1,5 +1,5 @@
 /* Store design tokens + base. Global (non-module) CSS - bundled into the
-   module's single style.css and loaded once via <AddResources> in Layout.
+   module's single style.css and loaded once via <AddResources> in Document.
 
    Palette aligned with store.jahia.com: a confident Jahia blue on a light,
    corporate surface. The accent (#0e4ea8) clears WCAG AAA (≈7.9:1) BOTH as
@@ -30,7 +30,7 @@
   --color-danger: #a00f33; /* AAA: ≈8.1:1 on white (and white-on-danger ≈8.0:1) */
   --color-danger-hover: #850c2a;
 
-  /* Nunito Sans (self-hosted variable font, imported in Layout.tsx); the system
+  /* Nunito Sans (self-hosted variable font, imported in Document.tsx); the system
      stack is the font-display:swap fallback shown until the woff2 loads. */
   --font-sans: "Nunito Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;

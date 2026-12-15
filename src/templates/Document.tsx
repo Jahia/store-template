@@ -24,7 +24,8 @@ function htmlLang(currentResource: { getLocale(): { getLanguage(): string } }): 
 /**
  * The HTML document of a store page: <html lang>, <head> (title + the module's single
  * style.css) and <body>. It renders no landmark and no chrome: `Layout` adds the store
- * header, main and footer around its children, and the sign-in template adds nothing.
+ * header, main and footer around its children. The sign-in template adds one area, whose
+ * component brings its own landmarks, or a notice with its own main on the public edge.
  */
 export const Document = ({ title, children }: { title?: string; children: ReactNode }): JSX.Element => {
   const { renderContext, currentResource } = useServerContext();

@@ -22,6 +22,14 @@ const PUBLIC_EDGE = "public";
 /** `j:templateName` of the page template that hosts a sign-in component, with no store chrome. */
 export const LOGIN_TEMPLATE_NAME = "login";
 
+/**
+ * Whether `templateName` (the `j:templateName` of a page) is the template of a sign-in page. The
+ * header navigation skips such a page: a visitor reaches it from the sign-in entry of the header.
+ */
+export function isSignInTemplate(templateName: string): boolean {
+  return templateName === LOGIN_TEMPLATE_NAME;
+}
+
 export interface SignInTarget {
   /**
    * `form`: the header posts the credentials to Jahia's login servlet.
@@ -29,7 +37,10 @@ export interface SignInTarget {
    * second factor).
    */
   mode: "form" | "link";
-  /** The form action, or the link target. Has no context path, like the URL it is built from. */
+  /**
+   * The form action, or the link target. The form action is the servlet path, which Jahia names
+   * with no context path. The link target is complete: see {@link signInUrl}.
+   */
   url: string;
 }
 
@@ -50,21 +61,21 @@ export function isPublicEdge(request: HeaderSource): boolean {
 }
 
 /**
- * Whether `url` names another host. A login URL provider may supply such a URL (a sign-in portal);
- * it is used as it is, where a page of this server still needs its context path.
+ * A space or a control character. A browser removes a tab and a line break from a URL before it
+ * reads it, so a check of the first characters must not meet them.
  */
-export function isHttpUrl(url: string): boolean {
-  return /^https?:\/\//i.test(url);
-}
+const SPACE_OR_CONTROL = /[ \p{Cc}]/u;
 
 /**
- * Whether the header may link to `url`: a path of this server, or an http(s) URL. A
- * protocol-relative URL (`//host`, and `/\host`, which browsers read the same way) and any other
- * scheme are refused. The providers of Jahia's own modules never supply one; this guards the
- * href against a provider that does.
+ * Whether the header may link to `url`: a path of this server, or an http(s) URL (a login URL
+ * provider may supply a sign-in portal on another host). A protocol-relative URL (`//host`, and
+ * `/\host`, which browsers read the same way) and any other scheme are refused. So is a URL that
+ * holds a space or a control character: without its tab, `/<tab>/host` is `//host`. The providers
+ * of Jahia's own modules never supply one; this guards the href against a provider that does.
  */
 function isLinkable(url: string): boolean {
-  if (isHttpUrl(url)) return true;
+  if (SPACE_OR_CONTROL.test(url)) return false;
+  if (/^https?:\/\//i.test(url)) return true;
   return url.startsWith("/") && !url.startsWith("//") && !url.startsWith("/\\");
 }
 
@@ -114,4 +125,17 @@ export function signInTarget(loginUrl: string, redirect: string): SignInTarget {
     return { mode: "form", url: LOGIN_SERVLET_PATH };
   }
   return { mode: "link", url: withRedirect(loginUrl, redirect) };
+}
+
+/**
+ * The form action or the href for `target`.
+ *
+ * Jahia names its login servlet with no context path, so the form action needs one. Jahia
+ * redirects to the URL of a login URL provider as it is (`ErrorServlet`, and the login gate of
+ * `mfa-factors-extensions`), so that URL is already complete and a second context path breaks it.
+ *
+ * @param withContextPath adds the context path of the server to a path (`buildEndpointUrl`)
+ */
+export function signInUrl(target: SignInTarget, withContextPath: (path: string) => string): string {
+  return target.mode === "form" ? withContextPath(target.url) : target.url;
 }

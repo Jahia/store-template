@@ -22,7 +22,8 @@ dependency `jahia-store=[5.3,6)`.
   footer)*, hosts a sign-in component that brings its own landmarks, such as the one of `mfa-factors-login-ui`.
   When a login URL provider supplies a sign-in page, the header links to that page in place of its sign-in
   form, and returns to the current page after sign-in. A store with no sign-in page keeps the form. A request
-  from the public edge gets a notice on the sign-in page in place of the component.
+  from the public edge gets a notice on the sign-in page in place of the component. The sign-in control of
+  the header is now 44 px tall, the target size of WCAG 2.2 level AAA.
   [docs/MFA-SIGN-IN.md](./docs/MFA-SIGN-IN.md) gives the setup.
 
 ## 5.1.0 (2026-11-18)

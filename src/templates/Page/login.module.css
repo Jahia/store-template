@@ -11,3 +11,11 @@
   margin: 0 0 0.75rem;
   font-size: 1.5rem;
 }
+
+/* The one control of the notice, alone in its paragraph. min-height for WCAG 2.2 SC 2.5.5
+   (44px): a line of body text is about 24px. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
