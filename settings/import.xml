@@ -39,9 +39,11 @@
                     </main>
                 </my-modules>
 
-                <!-- Defines each module status (template "statuses"). The Status filter and the
-                     status badge of a module page link to it. -->
-                <module-statuses j:templateName="statuses" jcr:primaryType="jnt:page">
+                <!-- Defines each module status: a Content reference shows contents/module-statuses. The
+                     Status filter and the status badge of a module page link to the page of that reference.
+                     The reference names the list of the template set: the import maps
+                     /modules/jahia-store-template/ to the deployed version, and a new site gets its own list. -->
+                <module-statuses j:templateName="default" jcr:primaryType="jnt:page">
                     <j:translation_en jcr:language="en"
                                       jcr:primaryType="jnt:translation"
                                       jcr:mixinTypes="mix:title"
@@ -50,7 +52,10 @@
                                       jcr:primaryType="jnt:translation"
                                       jcr:mixinTypes="mix:title"
                                       jcr:title="Statuts des modules"/>
-                    <main jcr:primaryType="jnt:contentList"/>
+                    <main jcr:primaryType="jnt:contentList">
+                        <statuses jcr:primaryType="jnt:contentReference"
+                                  j:node="/modules/jahia-store-template/contents/module-statuses"/>
+                    </main>
                 </module-statuses>
             </home>
 

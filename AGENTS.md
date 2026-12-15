@@ -66,6 +66,11 @@ See `docs/JS-MODULE-MIGRATION.md` for the full migration history and rationale.
   factor is enforced. The linked page uses the `login` template
   (`templates/Page/login.server.tsx`), is hidden from the header navigation, and shows a
   notice in place of its area on the public edge. Setup: `docs/MFA-SIGN-IN.md`.
+- **Status guide**: the module statuses live in `contents/module-statuses` (`jnt:forgeModuleStatusList`).
+  Its view and the view of each `jnt:forgeModuleStatus` define the statuses. A page shows them through a
+  Content reference (`jnt:contentReference`) to the list, never through a page template.
+  `statusGuideUrl` (`forge/statusGuide.ts`) links the Status filter and the badges to the page that holds
+  such a reference. The seed gives a new store that page.
 
 ## Hard engine constraints (do not relearn these the hard way)
 
@@ -135,6 +140,7 @@ src/
     chrome/       site header (logo, nav, search, login island), footer
                   (branding via forgeBranding.ts → ForgeSettingsService), layout
     ForgeModulesList/, ForgeMyModulesList/, FileUpload/   server views
+    ForgeModuleStatusList/, ForgeModuleStatus/   status guide views
   lib/            graphql.ts (gqlRequest + gqlUpload multipart), helpers
 settings/         import.xml (seed structure) + locales
 docs/             JS-MODULE-MIGRATION.md, SECURITY-CSP.md, MFA-SIGN-IN.md
@@ -187,7 +193,7 @@ the shared global
 `#forge-url`/`#forge-id`/`#forge-user`, the module statuses (`[data-status]` with its
 `data-tooltip`, `#detail-status-summary`, `[data-status-guide-link]` of the Status filter,
 `[data-status-guide]`/`[data-status-definition]` and the `#status-<value>` anchors of the
-status guide page), and `[data-account-name]` (the header
+views of the status list and of a status), and `[data-account-name]` (the header
 account-name span - spec 25 asserts *which* username a cached page carries, so
 `[data-account-toggle]` alone is not enough), `[data-login-ready]` (the hydrated header
 button that opens the sign-in form), `[data-login-link]` (the header link to a sign-in page) and

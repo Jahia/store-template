@@ -81,14 +81,52 @@ describe("shown and editor statuses", () => {
 });
 
 describe("statusGuideUrl", () => {
-  const site = { getPath: () => "/sites/store", getSession: () => ({}) };
+  // A node of the repository, with its parent; getParent throws at the root.
+  interface Stored {
+    path: string;
+    isNodeType: (type: string) => boolean;
+    getParent: () => Stored;
+  }
+  function stored(path: string, type: string, parent?: Stored): Stored {
+    return {
+      path,
+      isNodeType: (t: string) => t === type,
+      getParent: () => {
+        if (!parent) throw new Error("root");
+        return parent;
+      },
+    };
+  }
+  const root = stored("/", "rep:root");
+  const home = stored("/sites/store/home", "jnt:page", root);
+  const page = stored("/sites/store/home/module-statuses", "jnt:page", home);
+  const area = stored("/sites/store/home/module-statuses/main", "jnt:contentList", page);
+  const onPage = stored("/sites/store/home/module-statuses/main/statuses", "jnt:contentReference", area);
+  const inFolder = stored("/sites/store/contents/statuses", "jnt:contentReference", stored("/sites/store/contents", "jnt:contentFolder", root));
 
-  it("links to the page of the site on the statuses template, and to none when the site has no such page", () => {
-    queryPages.mockReturnValueOnce([{ path: "/sites/store/home/module-statuses" }]);
-    expect(statusGuideUrl(site as never)).toBe("/cms/render/live/en/sites/store/home/module-statuses.html");
-    expect(queryPages.mock.lastCall?.[1]).toContain("ISDESCENDANTNODE(p, '/sites/store')");
-    expect(queryPages.mock.lastCall?.[1]).toContain("[j:templateName] = 'statuses'");
+  function site(hasList: boolean) {
+    const session = {
+      nodeExists: (path: string) => hasList && path === LIST,
+      getNode: () => ({ getIdentifier: () => "list-id" }),
+    };
+    return { getPath: () => "/sites/store", getSession: () => session } as never;
+  }
+
+  it("links to the page that holds a reference to the status list of the site", () => {
+    queryPages.mockReturnValueOnce([inFolder, onPage]);
+    expect(statusGuideUrl(site(true))).toBe("/cms/render/live/en/sites/store/home/module-statuses.html");
+    expect(queryPages.mock.lastCall?.[1]).toContain("FROM [jnt:contentReference]");
+    expect(queryPages.mock.lastCall?.[1]).toContain("ISDESCENDANTNODE(r, '/sites/store')");
+    expect(queryPages.mock.lastCall?.[1]).toContain("[j:node] = 'list-id'");
+  });
+
+  it("links to no page when no page holds a reference to the list, or when the site has no list", () => {
+    queryPages.mockReturnValueOnce([inFolder]);
+    expect(statusGuideUrl(site(true))).toBeNull();
     queryPages.mockReturnValueOnce([]);
-    expect(statusGuideUrl(site as never)).toBeNull();
+    expect(statusGuideUrl(site(true))).toBeNull();
+    queryPages.mockClear();
+    expect(statusGuideUrl(site(false))).toBeNull();
+    expect(queryPages).not.toHaveBeenCalled();
   });
 });
