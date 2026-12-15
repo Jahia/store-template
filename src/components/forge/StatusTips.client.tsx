@@ -5,15 +5,15 @@ import { useEffect, useRef } from "react";
  * `[data-status-tip]` that holds a trigger with `aria-describedby` and the `[data-status-tip-body]` it names.
  * CSS shows a tooltip on hover and focus. This island also opens it on focus and on a tap of a
  * `[data-tip-toggle]` trigger, and Escape hides it (WCAG 2.2 SC 1.4.13). A hidden tooltip shows again once the
- * pointer and focus leave it.
+ * pointer and focus leave it. Once bound, it flags the page region `data-tips-ready`.
  */
 export default function StatusTips() {
   const markerRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const scope = markerRef.current?.closest("[data-detail], [data-forge-filter]");
+    const scope = markerRef.current?.closest<HTMLElement>("[data-detail], [data-forge-filter]");
     const tips = Array.from(scope?.querySelectorAll<HTMLElement>("[data-status-tip]") ?? []);
-    if (tips.length === 0) return;
+    if (!scope || tips.length === 0) return;
     const reset = (tip: HTMLElement) => {
       delete tip.dataset.tipOpen;
       delete tip.dataset.tipDismissed;
@@ -62,7 +62,9 @@ export default function StatusTips() {
       tip.addEventListener("focusout", onFocusOut);
       tip.addEventListener("mouseleave", onMouseLeave);
     }
+    scope.dataset.tipsReady = "true";
     return () => {
+      delete scope.dataset.tipsReady;
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("click", onClick);
       for (const tip of tips) {

@@ -200,7 +200,7 @@ the shared global
 `[data-detail-tabs-ready]`, `[role="tab"]`/`[data-detail-panel]`,
 `#forge-url`/`#forge-id`/`#forge-user`, the module statuses (`[data-status]`, the badge button
 that opens `#detail-status-summary`, its tooltip; the status tooltips `[data-status-tip]` with
-`[data-status-tip-body]`, `[data-tip-open]` and `[data-tip-dismissed]`;
+`[data-status-tip-body]`, `[data-tip-open]`, `[data-tip-dismissed]` and the `[data-tips-ready]` flag;
 `[data-status-guide-tip-link]` in the tooltip of the Status label, `[data-status-guide-link]` of the Status filter,
 `[data-status-guide]`/`[data-status-definition]` and the `#status-<value>` anchors of the
 views of the status list and of a status), and `[data-account-name]` (the header
