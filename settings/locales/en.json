@@ -11,7 +11,9 @@
       "username": "Username",
       "password": "Password",
       "invalidCredentials": "Invalid username or password.",
-      "accountLocked": "This account is locked. Contact an administrator."
+      "accountLocked": "This account is locked. Contact an administrator.",
+      "unavailable": "Sign-in is not available from this network.",
+      "backToStore": "Back to the store"
     },
     "menu": {
       "open": "Open menu",

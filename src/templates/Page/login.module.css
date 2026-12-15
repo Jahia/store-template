@@ -1,0 +1,21 @@
+/* Notice shown in place of the sign-in component on the public edge. Text uses the body
+   color (--color-text, AAA on --color-bg); the heading takes --color-navy from global.css. */
+.notice {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 4rem var(--space);
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+}
+
+/* The one control of the notice, alone in its paragraph. min-height for WCAG 2.2 SC 2.5.5
+   (44px): a line of body text is about 24px. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

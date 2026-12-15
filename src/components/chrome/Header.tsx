@@ -9,12 +9,15 @@ import {
 import type { JCRNodeWrapper } from "org.jahia.services.content";
 import { useTranslation } from "react-i18next";
 import { forgeBranding } from "~/components/forge/forgeBranding";
+import { str } from "~/components/forge/nodeProps";
 import styles from "./Header.module.css";
+import loginStyles from "./login.module.css";
 import AdvancedSearchSync from "./AdvancedSearchSync.client";
 import Login from "./Login.client";
 import MobileNav from "./MobileNav.client";
 import { SEARCH_SITE_PARAM } from "~/components/forge/searchScope";
 import NavProgress from "./NavProgress.client";
+import { isPublicEdge, isSignInTemplate, signInTarget, signInUrl } from "./signIn";
 
 /**
  * Permission granted only by the "Store administrator" and "Store developer"
@@ -96,8 +99,9 @@ function siteLogoUrl(site: JCRNodeWrapper): string | null {
 
 /**
  * Store site header: brand, primary navigation (the home page's child pages),
- * a module search box, and a login island. Server-rendered chrome shared by
- * every page via Layout.
+ * a module search box, and a sign-in entry: the login island, or a link to a
+ * sign-in page (see signInTarget). Server-rendered chrome shared by every page
+ * via Layout.
  */
 export function Header(): JSX.Element {
   const { t } = useTranslation();
@@ -123,8 +127,12 @@ export function Header(): JSX.Element {
   // administrator/developer role). It now lives in the account menu, so it is ALWAYS
   // removed from the main nav and surfaced as a menu item only when permitted.
   const canManageStore = isLoggedIn && site.hasPermission(STORE_ROLE_PERMISSION);
+  // A sign-in page (template "login") is reached from the sign-in entry of this header, never
+  // from the navigation, wherever an administrator created it.
   const childPages = home
-    ? getChildNodes(home, 50).filter((n) => n.isNodeType("jnt:page"))
+    ? getChildNodes(home, 50).filter(
+        (n) => n.isNodeType("jnt:page") && !isSignInTemplate(str(n, "j:templateName")),
+      )
     : [];
   const myModulesIds = home ? myModulesPageIds(home, childPages) : new Set<string>();
   const navPages = childPages.filter((n) => !myModulesIds.has(n.getIdentifier()));
@@ -164,7 +172,7 @@ export function Header(): JSX.Element {
   // HAProxy strips and re-sets this header on every request, so a client cannot forge it.
   // Absent header (local dev, CI, the Cypress harness) means "not public", so those
   // environments behave exactly as before and 16-storefront.cy.ts stays green untouched.
-  const isPublicEdge = (request.getHeader("X-Jahia-Edge") || "").toLowerCase() === "public";
+  const publicEdge = isPublicEdge(request);
 
   let username = "";
   if (isLoggedIn) {
@@ -172,9 +180,44 @@ export function Header(): JSX.Element {
   }
   // Jahia's form login is the /cms/login servlet (NOT a POST to the page, which
   // returns 401). It authenticates username+password and redirects to `redirect`.
-  const loginUrl = buildEndpointUrl(renderContext.getURLGenerator().getLogin());
+  //
+  // getLogin() answers with that servlet unless a login URL provider supplies a sign-in page,
+  // as mfa-factors-extensions does for multi-factor authentication. The header then links to
+  // the page in place of its own form: with a factor enforced, that module refuses a credential
+  // POST to the servlet, so the form could only fail. See signInTarget.
   const loginRedirect = buildNodeUrl(mainNode);
+  const signIn = signInTarget(renderContext.getURLGenerator().getLogin(), loginRedirect);
+  const loginUrl = signInUrl(signIn, buildEndpointUrl);
   const logoutUrl = buildEndpointUrl(renderContext.getURLGenerator().getLogout());
+
+  // The sign-in entry of a signed-out visitor: none on the public edge, a link when a sign-in
+  // page runs the flow, the header's own form otherwise.
+  let signInEntry: JSX.Element | null = null;
+  if (!publicEdge && signIn.mode === "link") {
+    // A plain link: the sign-in page runs the whole flow, so no island is needed.
+    signInEntry = (
+      <a className={loginStyles.loginBtn} href={loginUrl} data-login-link="">
+        {t("chrome.login.signIn")}
+      </a>
+    );
+  } else if (!publicEdge) {
+    signInEntry = (
+      <Island
+        component={Login}
+        props={{
+          loginUrl,
+          loginRedirect,
+          labels: {
+            signIn: t("chrome.login.signIn"),
+            username: t("chrome.login.username"),
+            password: t("chrome.login.password"),
+            invalidCredentials: t("chrome.login.invalidCredentials"),
+            accountLocked: t("chrome.login.accountLocked"),
+          },
+        }}
+      />
+    );
+  }
 
   return (
     <header className={styles.header}>
@@ -317,21 +360,8 @@ export function Header(): JSX.Element {
               </form>
             </div>
           </details>
-        ) : isPublicEdge ? null : (
-          <Island
-            component={Login}
-            props={{
-              loginUrl,
-              loginRedirect,
-              labels: {
-                signIn: t("chrome.login.signIn"),
-                username: t("chrome.login.username"),
-                password: t("chrome.login.password"),
-                invalidCredentials: t("chrome.login.invalidCredentials"),
-                accountLocked: t("chrome.login.accountLocked"),
-              },
-            }}
-          />
+        ) : (
+          signInEntry
         )}
 
         <Island

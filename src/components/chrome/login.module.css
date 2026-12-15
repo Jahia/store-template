@@ -2,7 +2,16 @@
   position: relative;
 }
 
+/* A <button> that opens the form, or an <a> to a sign-in page (Header picks one, see
+   signInTarget). The display and text-decoration rules make the link look like the button:
+   global.css underlines a hovered link. */
 .loginBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* min-height rather than padding arithmetic for WCAG 2.2 SC 2.5.5 (44px): the text and the
+     padding alone give about 38px. */
+  min-height: 44px;
   font: inherit;
   font-weight: 600;
   font-size: 0.9rem;
@@ -12,10 +21,13 @@
   border: 1px solid transparent;
   background: var(--color-accent);
   color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
   transition: background 150ms var(--ease);
 }
 .loginBtn:hover {
   background: var(--color-accent-hover);
+  text-decoration: none;
 }
 .loginBtn:focus-visible {
   outline: none;

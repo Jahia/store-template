@@ -57,8 +57,17 @@ See `docs/JS-MODULE-MIGRATION.md` for the full migration history and rationale.
   `jmix:forgeSettings` node type, which is now legacy.)
 - **Page templates** are React components with `componentType: "template"`.
   `settings/import.xml` seeds a working store on every jahia-store-template site.
+  `Document` (`templates/Document.tsx`) is the HTML document; `Layout` adds the store chrome
+  around it. The `login` template uses `Document` alone - see "Sign-in" below.
 - **Module patches** live in `settings/patches/groovy/`. The engine ships `settings/` as `META-INF/`, and
   Jahia runs each `*.started.groovy` once, when the template set starts, even after a failure.
+- **Sign-in**: the header picks its sign-in entry from `URLGenerator.getLogin()`
+  (`chrome/signIn.ts#signInTarget`): Jahia's own `/cms/login` servlet keeps the header form
+  (`Login.client.tsx`); a page supplied by a login URL provider (`mfa-factors-extensions`)
+  becomes a plain link, because that module refuses a credential POST to the servlet once a
+  factor is enforced. The linked page uses the `login` template
+  (`templates/Page/login.server.tsx`), is hidden from the header navigation, and shows a
+  notice in place of its area on the public edge. Setup: `docs/MFA-SIGN-IN.md`.
 
 ## Hard engine constraints (do not relearn these the hard way)
 
@@ -130,7 +139,7 @@ src/
     ForgeModulesList/, ForgeMyModulesList/, FileUpload/   server views
   lib/            graphql.ts (gqlRequest + gqlUpload multipart), helpers
 settings/         import.xml (seed structure) + locales + patches/groovy (module patches)
-docs/             JS-MODULE-MIGRATION.md, SECURITY-CSP.md
+docs/             JS-MODULE-MIGRATION.md, SECURITY-CSP.md, MFA-SIGN-IN.md
 dist/             build output (client islands, server bundle, package.tgz)
 ```
 
@@ -182,7 +191,9 @@ the shared global
 `[data-status-guide]`/`[data-status-definition]` and the `#status-<value>` anchors of the
 status guide page), and `[data-account-name]` (the header
 account-name span - spec 25 asserts *which* username a cached page carries, so
-`[data-account-toggle]` alone is not enough).
+`[data-account-toggle]` alone is not enough), `[data-login-ready]` (the hydrated header
+button that opens the sign-in form), `[data-login-link]` (the header link to a sign-in page) and
+`[data-login-unavailable]` (the notice of the `login` template on the public edge).
 
 ## SonarQube
 
@@ -222,6 +233,9 @@ regress them. Verified against an axe-core / EqualWeb audit.
   (`templates/Page/*.server.tsx`) supply *content* as `Layout` children - they
   must NOT render their own `<main>`, or you get a nested/duplicate `main`
   landmark (axe flags three best-practice violations at once).
+  The `login` template is the one template that does not use `Layout`: the sign-in
+  component in its area renders the `<main>` and the `<h1>` itself, so the template
+  renders neither around the area. Do not move it onto `Layout`.
 - **Muted/secondary text must use `var(--color-text-muted)`**, never a hardcoded
   gray. The token is tuned to WCAG **AAA** enhanced contrast (≥7:1) on every
   surface; hardcoding a lighter gray silently drops below 7:1 and re-introduces
