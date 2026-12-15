@@ -59,7 +59,8 @@ served the same cached HTML. Anything this template renders that varies per
 *user* rather than per *permission* must therefore say so explicitly, with
 `properties: { "cache.perUser": "true" }` on the template or view. These components
 do: the `jnt:page` `default` and `statuses` templates (their header shows the viewer's own
-username) and the My-modules list (its rows are selected on `jcr:createdBy`).
+username) and the My-modules list (its rows are selected on `jcr:createdBy`). The `login`
+template does not: it renders no header and nothing about the viewer.
 
 This is not a performance detail - getting it wrong discloses one user's data to
 another, which is what [GHSA-g6wp-ghxm-mx76](https://github.com/Jahia/store-template/security/advisories/GHSA-g6wp-ghxm-mx76)
@@ -75,6 +76,8 @@ records. The rule and the trap in verifying a fix are in
   module migration history and design decisions.
 - [docs/SECURITY-CSP.md](./docs/SECURITY-CSP.md) - production Content-Security-Policy
   guidance.
+- [docs/MFA-SIGN-IN.md](./docs/MFA-SIGN-IN.md) - the sign-in page template, and how to
+  require a second factor with the `mfa-factors-*` modules.
 
 ## License
 

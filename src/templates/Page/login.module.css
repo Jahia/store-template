@@ -1,0 +1,13 @@
+/* Notice shown in place of the sign-in component on the public edge. Text uses the body
+   color (--color-text, AAA on --color-bg); the heading takes --color-navy from global.css. */
+.notice {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 4rem var(--space);
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+}
