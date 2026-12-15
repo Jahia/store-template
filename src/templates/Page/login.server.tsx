@@ -41,7 +41,9 @@ jahiaComponent(
             <h1 className={styles.title}>{heading}</h1>
             <p>{t("chrome.login.unavailable")}</p>
             <p>
-              <a href={buildNodeUrl(home || site)}>{t("chrome.login.backToStore")}</a>
+              <a className={styles.back} href={buildNodeUrl(home || site)}>
+                {t("chrome.login.backToStore")}
+              </a>
             </p>
           </main>
         </Document>
