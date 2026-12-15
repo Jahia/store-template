@@ -28,7 +28,7 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 10px;
-  /* The badge of a module page links to #status-<value>: keep the item clear of the sticky header. */
+  /* A short definition links to #status-<value>: keep the item clear of the sticky header. */
   scroll-margin-top: calc(var(--header-h) + 1rem);
 }
 

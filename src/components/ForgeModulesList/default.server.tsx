@@ -5,18 +5,21 @@ import {
   Render,
 } from "@jahia/javascript-modules-library";
 import { useTranslation } from "react-i18next";
+import clsx from "clsx";
 import type { JCRNodeWrapper } from "org.jahia.services.content";
 import styles from "~/components/forge/forge.module.css";
 import filterStyles from "~/components/forge/store-filter.module.css";
+import tipStyles from "~/components/forge/status-tip.module.css";
 import { forgeCategoryOptions } from "~/components/forge/forgeFacets";
 import { forgeStatuses } from "~/components/forge/forgeStatuses";
-import { statusGuideUrl } from "~/components/forge/statusGuide";
+import { shortDefinitionHtml, statusGuideUrl } from "~/components/forge/statusGuide";
 import { latestReleaseDates } from "~/components/forge/versions";
 import { orderEntries } from "~/components/forge/listOrder";
 import { addSubtreeCacheDependency, LIST_CACHE_PROPERTIES } from "~/components/forge/renderCache";
 import { sql } from "~/components/forge/nodeProps";
 import { SEARCH_SITE_PARAM, searchQueryParts } from "~/components/forge/searchScope";
 import FilterAutoSubmit from "~/components/forge/FilterAutoSubmit.client";
+import StatusTips from "~/components/forge/StatusTips.client";
 
 interface ForgeModulesListProps {
   startNode?: JCRNodeWrapper;
@@ -118,6 +121,8 @@ jahiaComponent(
     const allowedCategoryUuids = new Set(categoryOptions.map((c) => c.uuid));
     const categories = selectedCategories.filter((u) => allowedCategoryUuids.has(u));
     const statusGuide = statusGuideUrl(site);
+    // The ids of the status tooltips, unique on a page that holds two lists.
+    const tipId = (name: string) => `${currentNode.getIdentifier()}-${name}`;
 
     // ---- build the (filtered) query ----
     const where = buildWhere(basePath, term, categories);
@@ -208,22 +213,67 @@ jahiaComponent(
               </select>
             </div>
             {statusOptions.length > 0 && (
-              <fieldset className={filterStyles.facets}>
-                <legend className={filterStyles.legend}>{labels.status}</legend>
-                {/* Alphabetical so the facet is easy to scan, as the category facet. */}
+              // The label names the group: the tooltip of the legend is no part of its name.
+              <fieldset
+                className={filterStyles.facets}
+                aria-labelledby={statusGuide ? tipId("status-legend") : undefined}
+              >
+                <legend className={filterStyles.legend}>
+                  {statusGuide ? (
+                    <span className={clsx(tipStyles.tip, tipStyles.aside, filterStyles.legendTip)} data-status-tip="">
+                      <button
+                        type="button"
+                        id={tipId("status-legend")}
+                        className={filterStyles.legendTrigger}
+                        aria-describedby={tipId("status-guide-tip")}
+                        data-tip-toggle=""
+                      >
+                        {labels.status}
+                      </button>
+                      <span id={tipId("status-guide-tip")} className={tipStyles.body} data-status-tip-body="">
+                        <a href={statusGuide} data-status-guide-tip-link="">
+                          {t("statusGuide.tipLink")}
+                        </a>
+                      </span>
+                    </span>
+                  ) : (
+                    labels.status
+                  )}
+                </legend>
+                {/* Alphabetical so the facet is easy to scan, as the category facet. Each status shows its short
+                    definition in a tooltip beside it, on hover and on focus of its box. */}
                 {[...statusOptions]
                   .sort((a, b) => a.label.localeCompare(b.label))
-                  .map((s) => (
-                    <label key={s.value} className={filterStyles.facet}>
-                      <input
-                        type="checkbox"
-                        name="status"
-                        value={s.value}
-                        defaultChecked={statuses.includes(s.value)}
-                      />
-                      <span>{s.label}</span>
-                    </label>
-                  ))}
+                  .map((s, index) => {
+                    const tip = shortDefinitionHtml(s, statusGuide);
+                    const id = tipId(`status-tip-${index}`);
+                    return (
+                      <div
+                        key={s.value}
+                        className={clsx(tipStyles.tip, tipStyles.aside)}
+                        data-status-tip={tip ? "" : undefined}
+                      >
+                        <label className={filterStyles.facet}>
+                          <input
+                            type="checkbox"
+                            name="status"
+                            value={s.value}
+                            defaultChecked={statuses.includes(s.value)}
+                            aria-describedby={tip ? id : undefined}
+                          />
+                          <span>{s.label}</span>
+                        </label>
+                        {tip && (
+                          <div
+                            id={id}
+                            className={tipStyles.body}
+                            data-status-tip-body=""
+                            dangerouslySetInnerHTML={{ __html: tip }}
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
                 {statusGuide && (
                   <a className={filterStyles.guideLink} href={statusGuide} data-status-guide-link="">
                     {t("statusGuide.link")}
@@ -250,6 +300,7 @@ jahiaComponent(
             {/* Filters apply on change once the island hydrates; announce it (WCAG SC 3.2.2). */}
             <p className="sr-only">{labels.autoApplyHint}</p>
             <Island component={FilterAutoSubmit} />
+            {statusOptions.length > 0 && <Island component={StatusTips} />}
             {/* No-JS fallback: rendered only when scripting is off, so JS users (who get
                 auto-apply on change) never see the button flash in after a reload. */}
             <noscript>

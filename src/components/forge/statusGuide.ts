@@ -1,8 +1,10 @@
 import { buildNodeUrl, getNodesByJCRQuery } from "@jahia/javascript-modules-library";
 import type { JCRNodeWrapper } from "org.jahia.services.content";
 import type { JCRSiteNode } from "org.jahia.services.content.decorator";
-import { FORGE_STATUS_LIST } from "./forgeStatuses";
+import { stripHtml } from "./forgeCard";
+import { FORGE_STATUS_LIST, type ForgeStatus } from "./forgeStatuses";
 import { sql } from "./nodeProps";
+import { sanitizeHtml } from "./sanitizeHtml";
 
 /** The references to the status list that the guide reads, at most, before it finds one on a page. */
 const MAX_REFERENCES = 10;
@@ -10,6 +12,24 @@ const MAX_REFERENCES = 10;
 /** The id of the section of the status guide that defines one status. */
 export function statusGuideAnchor(status: string): string {
   return `status-${status}`;
+}
+
+/** A link to the section of a status on the guide, as the seed writes it: `href="#status-<name>"`. */
+const ANCHOR_LINK = /<a ([^>]*?)href="#(status-[^"]*)"([^>]*)>([\s\S]*?)<\/a>/g;
+
+/**
+ * The short definition of a status as sanitized HTML, the text of its tooltips; empty when it holds no text. A
+ * link to `#status-<name>` gets the URL of the guide page, and becomes text when the store has no guide page.
+ */
+export function shortDefinitionHtml(status: ForgeStatus, guideUrl: string | null): string {
+  if (!stripHtml(status.summary)) return "";
+  const html = sanitizeHtml(status.summary).replaceAll(
+    ANCHOR_LINK,
+    (_link: string, before: string, anchor: string, after: string, text: string) =>
+      guideUrl ? `<a ${before}href="${guideUrl}#${anchor}"${after}>${text}</a>` : text,
+  );
+  // The URL joins the sanitized text, so the result goes through the sanitizer again.
+  return sanitizeHtml(html);
 }
 
 /** The page that holds a node, or null when no page does, as for a node of a contents folder. */

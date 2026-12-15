@@ -16,9 +16,15 @@ dependency `jahia-store=[5.3,6)`.
 - **Status definitions.** The status list shows the title and the rich-text definition of each status, in
   order. An editor shows it on any page with a Content reference to *contents/module-statuses*, added in the
   page builder. A new store gets a *Module statuses* page that holds that reference. The Status filter links
-  to the page of the reference, and the status badge of a module page shows the short definition on hover and
-  focus, and links to the full definition. An existing store gets the filter link and the badge link once an
-  administrator adds the reference to a page and publishes the page.
+  to the page of the reference. An existing store gets the filter link once an administrator adds the
+  reference to a page and publishes the page.
+- **Status tooltips.** The short definition of a status is rich text. The status badge of a module page and
+  each status of the Status filter show it in a tooltip, with its links. The Status label of the filter has a
+  tooltip that links to the *Module statuses* page. A tooltip shows on hover, focus or tap, a visitor can move
+  the pointer onto it, and Escape closes it. A link to `#status-<name>`, such as `#status-supported`, leads to
+  the section of that status on the *Module statuses* page of the store, and shows as text in a store with no
+  such page. Each short definition of the import links to its own section that way. The status badge is no
+  longer a link.
 - **Sign-in page for multi-factor authentication.** A new page template, *Store page (sign-in, no header or
   footer)*, hosts a sign-in component that brings its own landmarks, such as the one of `mfa-factors-login-ui`.
   When a login URL provider supplies a sign-in page, the header links to that page in place of its sign-in

@@ -13,7 +13,7 @@ vi.mock("@jahia/javascript-modules-library", () => ({
 const { editorStatuses, forgeStatuses, shownForgeStatus } = await import(
   "../src/components/forge/forgeStatuses"
 );
-const { statusGuideUrl } = await import("../src/components/forge/statusGuide");
+const { shortDefinitionHtml, statusGuideUrl } = await import("../src/components/forge/statusGuide");
 
 const LIST = "/sites/store/contents/module-statuses";
 
@@ -77,6 +77,43 @@ describe("shown and editor statuses", () => {
     ]);
     expect(editorStatuses(statuses, "Supported")).toBe(statuses);
     expect(editorStatuses(statuses, "")).toBe(statuses);
+  });
+});
+
+describe("shortDefinitionHtml", () => {
+  const status = (summary: string) => ({ value: "supported", label: "Supported", summary, definition: "" });
+  const GUIDE = "/cms/render/live/en/sites/store/home/module-statuses.html";
+
+  it("keeps the rich text of a short definition, with its links", () => {
+    const summary = '<p>Supported by <strong>Jahia</strong>. <a href="https://academy.jahia.com/support">Support</a></p>';
+    expect(shortDefinitionHtml(status(summary), GUIDE)).toBe(summary);
+  });
+
+  it("links an anchor of a status to its section on the guide page", () => {
+    const summary = '<p>Supported by Jahia. <a href="#status-supported" title="Supported">Full definition of Supported</a></p>';
+    expect(shortDefinitionHtml(status(summary), GUIDE)).toBe(
+      `<p>Supported by Jahia. <a href="${GUIDE}#status-supported" title="Supported">Full definition of Supported</a></p>`,
+    );
+  });
+
+  it("keeps the text of an anchor of a status, with no link, when the store has no guide page", () => {
+    const summary = '<p>Supported by Jahia. <a href="#status-supported">Full definition of Supported</a></p>';
+    expect(shortDefinitionHtml(status(summary), null)).toBe("<p>Supported by Jahia. Full definition of Supported</p>");
+  });
+
+  it("sanitizes a short definition that holds a script", () => {
+    expect(shortDefinitionHtml(status('<p onclick="x()">Supported<script>alert(1)</script></p>'), GUIDE)).toBe(
+      "<p>Supported</p>",
+    );
+  });
+
+  it("drops the part of a guide URL that would leave the href", () => {
+    const html = shortDefinitionHtml(status('<a href="#status-supported">Supported</a>'), '/home/a" onclick="x()');
+    expect(html).not.toContain("onclick");
+  });
+
+  it.each(["", "<p></p>", "<p>&nbsp;</p>"])("gives no tooltip for a short definition with no text: %j", (summary) => {
+    expect(shortDefinitionHtml(status(summary), GUIDE)).toBe("");
   });
 });
 

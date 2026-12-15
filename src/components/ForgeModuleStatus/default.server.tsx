@@ -7,8 +7,8 @@ import { statusGuideAnchor } from "~/components/forge/statusGuide";
 import styles from "~/components/forge/status-guide.module.css";
 
 /**
- * A module status: its title and its rich-text definition. The status badge of a module page links to its
- * anchor. A status with no definition shows its summary.
+ * A module status: its title and its rich-text definition. The short definition of a status can link to its
+ * anchor. A status with no definition shows its short definition.
  */
 jahiaComponent(
   {
@@ -20,14 +20,16 @@ jahiaComponent(
   (_props: object, { currentNode }) => {
     const { t } = useTranslation();
     const status = forgeStatus(currentNode);
-    const html = stripHtml(status.definition) ? sanitizeHtml(status.definition) : "";
+    // A status with no definition shows its short definition, whose anchors point into this page.
+    const text = stripHtml(status.definition) ? status.definition : status.summary;
+    const html = stripHtml(text) ? sanitizeHtml(text) : "";
     return (
       <div id={statusGuideAnchor(status.value)} className={styles.item} data-status-definition={status.value}>
         <h3 className={styles.term}>{status.label}</h3>
         {html ? (
           <div className={styles.definition} dangerouslySetInnerHTML={{ __html: html }} />
         ) : (
-          <p className={styles.definition}>{status.summary || t("statusGuide.noDefinition")}</p>
+          <p className={styles.definition}>{t("statusGuide.noDefinition")}</p>
         )}
       </div>
     );

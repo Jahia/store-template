@@ -9,7 +9,7 @@ export const FORGE_STATUS_LIST = "contents/module-statuses";
 /** The statuses that a store shows, at most. */
 const MAX_STATUSES = 50;
 
-/** A module status: the name that a module stores, its title, its tooltip and its rich text as stored. */
+/** A module status: the name that a module stores, its title, and its short and long definitions as stored. */
 export interface ForgeStatus {
   value: string;
   label: string;

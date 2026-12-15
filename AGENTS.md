@@ -69,8 +69,16 @@ See `docs/JS-MODULE-MIGRATION.md` for the full migration history and rationale.
 - **Status guide**: the module statuses live in `contents/module-statuses` (`jnt:forgeModuleStatusList`).
   Its view and the view of each `jnt:forgeModuleStatus` define the statuses. A page shows them through a
   Content reference (`jnt:contentReference`) to the list, never through a page template.
-  `statusGuideUrl` (`forge/statusGuide.ts`) links the Status filter and the badges to the page that holds
-  such a reference. The seed gives a new store that page.
+  `statusGuideUrl` (`forge/statusGuide.ts`) links the Status filter to the page that holds such a reference.
+  The seed gives a new store that page.
+- **Status tooltips**: the short definition (`summary`) of a status is rich text. The status badge of a module
+  page and each status of the Status filter show it in a tooltip, and the Status label has a tooltip that links
+  to the status guide (`forge/status-tip.module.css`, island `StatusTips.client.tsx`). A tooltip shows on
+  hover and focus, and on a tap of its trigger; Escape hides it. The badge is a button, never a link, because
+  the tooltip holds links. `shortDefinitionHtml` (`forge/statusGuide.ts`) sanitizes the short definition and
+  turns `href="#status-<name>"` into a link to that section of the status guide, or into text when the store
+  has no guide page. The seed writes its links that way: a Jahia internal link of a template set keeps the
+  page of the template set, under `/modules`, in a site created on it.
 
 ## Hard engine constraints (do not relearn these the hard way)
 
@@ -190,8 +198,10 @@ footer), `[data-version-delete-scope]`/`[data-version-delete-ready]`,
 the shared global
 `.store-btn` button classes (incl. `.store-btn--danger`),
 `[data-detail-tabs-ready]`, `[role="tab"]`/`[data-detail-panel]`,
-`#forge-url`/`#forge-id`/`#forge-user`, the module statuses (`[data-status]` with its
-`data-tooltip`, `#detail-status-summary`, `[data-status-guide-link]` of the Status filter,
+`#forge-url`/`#forge-id`/`#forge-user`, the module statuses (`[data-status]`, the badge button
+that opens `#detail-status-summary`, its tooltip; the status tooltips `[data-status-tip]` with
+`[data-status-tip-body]`, `[data-tip-open]` and `[data-tip-dismissed]`;
+`[data-status-guide-tip-link]` in the tooltip of the Status label, `[data-status-guide-link]` of the Status filter,
 `[data-status-guide]`/`[data-status-definition]` and the `#status-<value>` anchors of the
 views of the status list and of a status), and `[data-account-name]` (the header
 account-name span - spec 25 asserts *which* username a cached page carries, so

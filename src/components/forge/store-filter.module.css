@@ -10,6 +10,7 @@
   background: var(--color-surface);
   position: sticky;
   top: calc(var(--header-h) + 1rem);
+  z-index: 1; /* its status tooltips open over the grid */
 }
 
 @media (max-width: 800px) {
@@ -65,6 +66,28 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-text-muted);
+}
+
+/* The Status label opens a tooltip that links to the page that defines the statuses (status-tip.module.css). */
+.legendTip {
+  display: inline-block;
+}
+.legendTrigger {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+.legendTrigger:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+  border-radius: 4px;
 }
 
 .facet {
