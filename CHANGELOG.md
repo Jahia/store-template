@@ -14,7 +14,7 @@ dependency `jahia-store=[5.3,6)`.
 - **Statuses of an existing store.** When this version starts, it gives the same statuses to each store that
   has none, and publishes them. A store that has *contents/module-statuses* keeps it as it is, and no module
   changes its status. Jahia runs this once. If its log then shows an error about the module statuses, follow
-  the steps of the changelog of `jahia-store` 5.3.0 for each store that has none.
+  the steps of the changelog of `jahia-store` 5.3.0.
 - **Community (reviewed) status**, with an accent badge and a medal icon.
 - **Status definitions.** A new page template, *Store page (module statuses)*, shows the rich-text definition
   of each status, and a new store gets a *Module statuses* page on it. The Status filter links to that page,
