@@ -33,12 +33,14 @@ function post(url: string): Promise<{ status: number; body: string }> {
 
 /** The action answers `{error}` on a failure and `{module, versions}` on success, both HTTP 200. */
 function parseResult(body: string): { error?: string; versions?: number } {
+  // A `warning` is a refresh that left versions out of the validation: shown as the error is.
   try {
     const parsed: unknown = JSON.parse(body);
     if (parsed !== null && typeof parsed === "object") {
       const o = parsed as Record<string, unknown>;
       const out: { error?: string; versions?: number } = {};
       if (typeof o.error === "string" && o.error.length > 0 && o.error.length <= 400) out.error = o.error;
+      else if (typeof o.warning === "string" && o.warning.length > 0) out.error = o.warning.slice(0, 400);
       if (typeof o.versions === "number") out.versions = o.versions;
       return out;
     }

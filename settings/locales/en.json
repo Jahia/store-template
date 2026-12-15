@@ -82,6 +82,7 @@
     "git": {
       "intro": "Or register a git repository: the store reads its store.json and the versions it lists.",
       "urlLabel": "Git repository (https link)",
+      "companyLabel": "Company",
       "groupLabel": "Group the module is registered for",
       "branchLabel": "Branch that holds store.json (optional)",
       "submit": "Register repository",
@@ -140,6 +141,9 @@
       "readFrom": "Read from the git repository",
       "refresh": "Refresh from git",
       "refreshing": "Reading the repository…",
+      "status": "Status",
+      "statusSaving": "Saving…",
+      "statusError": "The status was not saved - please try again.",
       "refreshed": "Refreshed",
       "error": "Refresh failed - please try again."
     },

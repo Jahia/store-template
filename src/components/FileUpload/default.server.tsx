@@ -49,6 +49,7 @@ jahiaComponent(
       urlLabel: t("upload.git.urlLabel"),
       branchLabel: t("upload.git.branchLabel"),
       groupLabel: t("upload.git.groupLabel"),
+      companyLabel: t("upload.git.companyLabel"),
       submit: t("upload.git.submit"),
       submitting: t("upload.git.submitting"),
       missingUrl: t("upload.git.missingUrl"),

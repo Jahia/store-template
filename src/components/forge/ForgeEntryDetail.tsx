@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import clsx from "clsx";
 import styles from "./detail.module.css";
 import { forgeAuthor, forgeCategoryNames, forgeIconUrl, isMediaFile } from "./forgeCard";
-import { str, bool, strValues, isExternalNode, jcrWorkspace } from "./nodeProps";
+import { str, bool, strValues, isExternalNode, jcrWorkspace, managesCompanyOf } from "./nodeProps";
 import { sanitizeHtml } from "./sanitizeHtml";
 import {
   latestReleaseDate,
@@ -33,6 +33,7 @@ import PublishToggle from "./PublishToggle.client";
 import DetailTabs from "./DetailTabs.client";
 import VersionsDialog from "./VersionsDialog.client";
 import GitRefreshButton from "./GitRefreshButton.client";
+import GitStatusSelect from "./GitStatusSelect.client";
 import ModuleDeleteButton from "./ModuleDeleteButton.client";
 import { DetailInfoRail } from "./DetailInfoRail";
 import { DetailVersionsDialog } from "./DetailVersionsDialog";
@@ -156,7 +157,8 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
     renderContext.isLoggedIn() &&
     (str(node, "jcr:createdBy") === renderContext.getUser().getUsername() ||
       renderContext.getSite().hasPermission("siteAdminForgeSettings") ||
-      renderContext.getSite().hasPermission("jahiaForgeModerateModule"));
+      renderContext.getSite().hasPermission("jahiaForgeModerateModule") ||
+      managesCompanyOf(node));
   const nodeUrl = buildNodeUrl(node).replace(/\.html$/, "");
   const refreshActionUrl = `${nodeUrl}.refreshGitModule.do`;
   const GIT_LABELS = {
@@ -311,6 +313,19 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
             {t("detail.git.readFrom")}{" "}
             {codeRepository ? <a href={codeRepository}>{codeRepository}</a> : null}
           </span>
+          <Island
+            component={GitStatusSelect}
+            props={{
+              actionUrl: `${nodeUrl}.setGitModuleStatus.do`,
+              status: storedStatus,
+              options: statusChoices.map((s) => ({ value: s.value, label: s.label })),
+              labels: {
+                status: t("detail.git.status"),
+                saving: t("detail.git.statusSaving"),
+                error: t("detail.git.statusError"),
+              },
+            }}
+          />
           <Island component={GitRefreshButton} props={{ actionUrl: refreshActionUrl, labels: GIT_LABELS }} />
           <Island
             component={ModuleDeleteButton}

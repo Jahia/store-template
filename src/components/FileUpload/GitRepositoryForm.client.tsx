@@ -7,6 +7,8 @@ interface GitRepositoryLabels {
   branchLabel: string;
   /** Label of the dropdown of the groups the module is registered for. */
   groupLabel: string;
+  /** Label of the company the module is registered for, when the user has one group only. */
+  companyLabel: string;
   submit: string;
   submitting: string;
   missingUrl: string;
@@ -71,6 +73,8 @@ function parseResult(body: string): { error?: string; module?: string } {
       const o = parsed as Record<string, unknown>;
       const out: { error?: string; module?: string } = {};
       if (typeof o.error === "string" && o.error.length > 0 && o.error.length <= 400) out.error = o.error;
+      // A `warning` is a registration that left versions out of the validation: shown as the error is.
+      else if (typeof o.warning === "string" && o.warning.length > 0) out.error = o.warning.slice(0, 400);
       if (typeof o.module === "string") out.module = o.module;
       return out;
     }
@@ -133,7 +137,12 @@ export default function GitRepositoryForm({ actionUrl, backUrl, siteKey, labels 
       data.set("gitUrl", value);
       if (branch.trim()) data.set("branch", branch.trim());
       if (group) data.set("companyGroup", group);
-      const res = await postForm(actionUrl, data);
+      // A member of a company registers on the node of the company, which takes the data of the module.
+      const company = groups.find((g) => g.group === group)?.companyId;
+      const target = company
+        ? actionUrl.replace(/\/contents\/modules-repository(\.registerGitModule\.do)/, `/companies/${encodeURIComponent(company)}$1`)
+        : actionUrl;
+      const res = await postForm(target, data);
       const result = parseResult(res.body);
       if (result.error) {
         setStatus("error");
@@ -190,7 +199,14 @@ export default function GitRepositoryForm({ actionUrl, backUrl, siteKey, labels 
           onChange={(e) => setBranch(e.target.value)}
         />
       </div>
-      {groups.length > 0 && (
+      {groups.length === 1 && (
+        // One group only: nothing to choose, the form says which company takes the module.
+        <div className={styles.field} data-git-company={groups[0].companyId}>
+          <span>{labels.companyLabel}</span>
+          <strong>{groups[0].companyName}</strong>
+        </div>
+      )}
+      {groups.length > 1 && (
         <div className={styles.field}>
           <label htmlFor="git-repository-group">{labels.groupLabel}</label>
           <select id="git-repository-group" name="companyGroup" value={group} onChange={(e) => setGroup(e.target.value)}>

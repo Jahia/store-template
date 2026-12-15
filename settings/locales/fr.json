@@ -82,6 +82,7 @@
     "git": {
       "intro": "Ou enregistrez un dépôt git : le store lit son store.json et les versions qu'il liste.",
       "urlLabel": "Dépôt git (lien https)",
+      "companyLabel": "Société",
       "groupLabel": "Groupe pour lequel le module est enregistré",
       "branchLabel": "Branche qui contient store.json (facultatif)",
       "submit": "Enregistrer le dépôt",
@@ -140,6 +141,9 @@
       "readFrom": "Lu depuis le dépôt git",
       "refresh": "Rafraîchir depuis git",
       "refreshing": "Lecture du dépôt…",
+      "status": "Statut",
+      "statusSaving": "Enregistrement…",
+      "statusError": "Le statut n'a pas été enregistré - veuillez réessayer.",
       "refreshed": "Rafraîchi",
       "error": "Échec du rafraîchissement - veuillez réessayer."
     },

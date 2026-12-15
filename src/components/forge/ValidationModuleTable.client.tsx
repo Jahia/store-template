@@ -24,6 +24,8 @@ export interface ModuleTableVersion {
   status: ValidationStatus;
   reason: string;
   checks: { key: string; status: ValidationStatus; comments: string[] }[];
+  /** Render-servlet URL of the refreshGitModule action on the node of the version, for a git-backed module. */
+  refreshUrl?: string;
 }
 
 interface ValidationModuleTableProps {
@@ -57,13 +59,33 @@ const DECLINE = /* GraphQL */ `
   }
 `;
 
-const REFRESH_GIT = /* GraphQL */ `
-  mutation RefreshVersion($siteKey: String!, $moduleName: String!, $version: String!) {
-    forge {
-      refreshGitModule(siteKey: $siteKey, name: $moduleName, version: $version)
-    }
-  }
-`;
+/**
+ * POST to an action of Jahia via XMLHttpRequest, so the CSRF guard attaches its token: the guard
+ * patches XHR, not fetch. The action answers `{error}` on a failure, with HTTP 200.
+ */
+function postAction(url: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", url, true);
+    xhr.withCredentials = true;
+    xhr.setRequestHeader("Accept", "application/json");
+    xhr.onload = () => {
+      let error = "";
+      try {
+        const parsed: unknown = JSON.parse(xhr.responseText);
+        if (parsed !== null && typeof parsed === "object" && typeof (parsed as { error?: unknown }).error === "string") {
+          error = (parsed as { error: string }).error.slice(0, 400);
+        }
+      } catch {
+        // non-JSON body: the status says it all
+      }
+      if (error || xhr.status < 200 || xhr.status >= 300) reject(new Error(error));
+      else resolve();
+    };
+    xhr.onerror = () => reject(new Error(""));
+    xhr.send();
+  });
+}
 
 const VALIDATE_AGAIN = /* GraphQL */ `
   mutation ValidateAgain($siteKey: String!, $moduleName: String!, $version: String!) {
@@ -263,7 +285,10 @@ export default function ValidationModuleTable({
                     disabled={busy !== ""}
                     onClick={() =>
                       run(row.version, "refresh", () =>
-                        gqlRequest(gitBacked ? REFRESH_GIT : VALIDATE_AGAIN, { siteKey, moduleName, version: row.version }),
+                        // The refresh of a version of a git-backed module is an action on the node of the version.
+                        gitBacked && row.refreshUrl
+                          ? postAction(row.refreshUrl)
+                          : gqlRequest(VALIDATE_AGAIN, { siteKey, moduleName, version: row.version }),
                       )
                     }
                   >

@@ -63,3 +63,29 @@ export function isExternalNode(node: JCRNodeWrapper): boolean {
 export function jcrWorkspace(node: JCRNodeWrapper): "EDIT" | "LIVE" {
   return node.getSession().getWorkspace().getName() === "live" ? "LIVE" : "EDIT";
 }
+
+/**
+ * True when the user holds the role of the company that keeps the data of a git-backed module:
+ * the permission jahiaForgeManageGitModule on the node of that company (jahia-store
+ * docs/companies.md). Such a user refreshes the modules of the company.
+ */
+export function managesCompanyOf(module: JCRNodeWrapper): boolean {
+  try {
+    const session = module.getSession();
+    const companies = `${module.getResolveSite().getPath()}/companies`;
+    if (!session.nodeExists(companies)) return false;
+    const iterator = session.getNode(companies).getNodes();
+    while (iterator.hasNext()) {
+      const company = iterator.nextNode() as unknown as JCRNodeWrapper;
+      if (!company.hasNode("modules") || !company.hasPermission("jahiaForgeManageGitModule")) continue;
+      const modules = company.getNode("modules").getNodes();
+      while (modules.hasNext()) {
+        const data = modules.nextNode() as unknown as JCRNodeWrapper;
+        if (data.hasProperty("moduleName") && data.getProperty("moduleName").getString() === module.getName()) return true;
+      }
+    }
+  } catch {
+    // An unreadable company gives no right.
+  }
+  return false;
+}

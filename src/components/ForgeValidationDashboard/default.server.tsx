@@ -67,6 +67,15 @@ jahiaComponent(
       statuses: labels.statuses,
     };
 
+    const versionRefreshUrl = (record: Validation): string | undefined => {
+      try {
+        const node = versionNodeOf(session, siteKey, record);
+        return node ? `${buildNodeUrl(node as never).replace(/\.html$/, "")}.refreshGitModule.do` : undefined;
+      } catch {
+        return undefined;
+      }
+    };
+
     const moduleNodeOf = (record: Validation) => {
       const node = versionNodeOf(session, siteKey, record);
       try {
@@ -155,6 +164,7 @@ jahiaComponent(
               gitBacked: node ? isExternalNode(node) : false,
               steps: widest.checks.map(({ key, label }) => ({ key, label })),
               versions: versions.map((record) => ({
+                refreshUrl: versionRefreshUrl(record),
                 version: record.version,
                 status: record.status,
                 reason: record.reason,
