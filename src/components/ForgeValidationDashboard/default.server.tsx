@@ -6,7 +6,9 @@ import { validationLabels } from "~/components/forge/validationLabels";
 import { moduleVersionsOf, validationsOf, type Validation } from "~/components/forge/validation";
 import ValidationCheckAnswer from "~/components/forge/ValidationCheckAnswer.client";
 import ValidationModuleTable from "~/components/forge/ValidationModuleTable.client";
-import { isExternalNode } from "~/components/forge/nodeProps";
+import { isExternalNode, str } from "~/components/forge/nodeProps";
+import { editorStatuses, forgeStatuses } from "~/components/forge/forgeStatuses";
+import GitStatusSelect from "~/components/forge/GitStatusSelect.client";
 
 const MODERATE_PERMISSION = "jahiaForgeModerateModule";
 /** Names the module whose assistant checks the page shows: the prompts are long, so the page writes them for one module at a time. */
@@ -16,6 +18,7 @@ const ASSISTANT_PARAM = "assistant";
  * The validation dashboard of a store (jnt:forgeValidationDashboard), for its administrators:
  * one entry per module, with a table of its versions. A line holds one checkbox per step of the
  * validation, "Check all", the reason a version is declined with, and a refresh of the version.
+ * A git-backed module shows its status beside its name, which an administrator changes there.
  * Under the table, a link opens the assistant checks of the module: for each version, the
  * comments of its checks, and for a check that waits its prompt and a box for the answer of the
  * assistant (jahia-store docs/validation.md).
@@ -70,6 +73,12 @@ jahiaComponent(
       statuses: labels.statuses,
     };
 
+    const statuses = forgeStatuses(session, renderContext);
+    const statusLabels = {
+      status: t("detail.git.status"),
+      saving: t("detail.git.statusSaving"),
+      error: t("detail.git.statusError"),
+    };
     const assistantOf = renderContext.getRequest().getParameter(ASSISTANT_PARAM);
 
     const urlOf = (node: unknown): string | null => {
@@ -151,7 +160,20 @@ jahiaComponent(
       const widest = versions.reduce((a, b) => (b.checks.length > a.checks.length ? b : a), versions[0]);
       return (
         <section className={styles.section} data-validation-module={name} id={`validation-${name}`}>
-          <h2>{url ? <a href={url}>{name}</a> : name}</h2>
+          <div className={styles.moduleHead}>
+            <h2>{url ? <a href={url}>{name}</a> : name}</h2>
+            {url && node && isExternalNode(node) && (
+              <Island
+                component={GitStatusSelect}
+                props={{
+                  actionUrl: `${url.replace(/\.html$/, "")}.setGitModuleStatus.do`,
+                  status: str(node, "status"),
+                  options: editorStatuses(statuses, str(node, "status")).map((s) => ({ value: s.value, label: s.label })),
+                  labels: statusLabels,
+                }}
+              />
+            )}
+          </div>
           <Island
             component={ValidationModuleTable}
             props={{
