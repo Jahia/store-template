@@ -19,8 +19,8 @@ import org.jahia.services.usermanager.JahiaUserManagerService
 String templateSet = 'jahia-store-template'
 String listName = 'module-statuses'
 String listPath = 'contents' + FileSystem.SEPARATOR + listName
-String manualFix = "in jContent, export ${listPath} of a new store, import it into the contents folder of the store, " +
-        'and publish it'
+String manualFix = "in jContent, create a site on the template set, export its ${listPath}, import it into the contents " +
+        'folder of the store, publish it, then delete the site'
 JCRTemplate jcrTemplate = JCRTemplate.getInstance()
 
 // The seed of the highest deployed version of the template set, and the stores.
@@ -46,8 +46,8 @@ if (found.stores.isEmpty()) {
     return
 }
 if (found.seed == null) {
-    log.error('No deployed version of {} holds {}. For each store with no {}: {}', templateSet, listPath, listPath,
-            manualFix)
+    log.error('No deployed version of {} holds {}. For each store with no {} among {}: {}', templateSet, listPath,
+            listPath, found.stores.join(', '), manualFix)
     return
 }
 
@@ -64,9 +64,10 @@ found.stores.each { String sitePath ->
             }
             def contents = site.getNode('contents')
             session.getNode(found.seed).copy(contents, listName, false)
+            def list = contents.getNode(listName)
+            Map copied = [path: list.path, id: list.identifier, languages: site.getLanguages()]
             session.save()
-            [path: contents.getNode(listName).path, id: contents.getNode(listName).identifier,
-             languages: site.getLanguages()]
+            copied
         } as JCRCallback<Map>)
         if (store != null) {
             created << store
@@ -80,7 +81,7 @@ if (created.isEmpty()) {
 }
 
 // The storefront reads the statuses in the live workspace. The publication reads the session of the current user,
-// and a module start has none, so it runs as root.
+// and a module start may have none, so it runs as root.
 JCRSessionFactory sessionFactory = JCRSessionFactory.getInstance()
 def previousUser = sessionFactory.getCurrentUser()
 try {
