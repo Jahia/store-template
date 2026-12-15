@@ -57,6 +57,8 @@ See `docs/JS-MODULE-MIGRATION.md` for the full migration history and rationale.
   `jmix:forgeSettings` node type, which is now legacy.)
 - **Page templates** are React components with `componentType: "template"`.
   `settings/import.xml` seeds a working store on every jahia-store-template site.
+- **Module patches** live in `settings/patches/groovy/`. The engine ships `settings/` as `META-INF/`, and
+  Jahia runs each `*.started.groovy` once, when the template set starts, even after a failure.
 
 ## Hard engine constraints (do not relearn these the hard way)
 
@@ -127,7 +129,7 @@ src/
                   (branding via forgeBranding.ts → ForgeSettingsService), layout
     ForgeModulesList/, ForgeMyModulesList/, FileUpload/   server views
   lib/            graphql.ts (gqlRequest + gqlUpload multipart), helpers
-settings/         import.xml (seed structure) + locales
+settings/         import.xml (seed structure) + locales + patches/groovy (module patches)
 docs/             JS-MODULE-MIGRATION.md, SECURITY-CSP.md
 dist/             build output (client islands, server bundle, package.tgz)
 ```
