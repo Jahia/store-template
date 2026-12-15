@@ -3,19 +3,22 @@ import { useTranslation } from "react-i18next";
 import styles from "~/components/forge/validation.module.css";
 import { StatusBadge } from "~/components/forge/ValidationBadge";
 import { validationLabels } from "~/components/forge/validationLabels";
-import { validationsOf, versionNodeOf, type Validation } from "~/components/forge/validation";
+import { moduleVersionsOf, validationsOf, type Validation } from "~/components/forge/validation";
 import ValidationCheckAnswer from "~/components/forge/ValidationCheckAnswer.client";
 import ValidationModuleTable from "~/components/forge/ValidationModuleTable.client";
 import { isExternalNode } from "~/components/forge/nodeProps";
 
 const MODERATE_PERMISSION = "jahiaForgeModerateModule";
+/** Names the module whose assistant checks the page shows: the prompts are long, so the page writes them for one module at a time. */
+const ASSISTANT_PARAM = "assistant";
 
 /**
  * The validation dashboard of a store (jnt:forgeValidationDashboard), for its administrators:
  * one entry per module, with a table of its versions. A line holds one checkbox per step of the
  * validation, "Check all", the reason a version is declined with, and a refresh of the version.
- * Under the table, a version that waits shows the prompt of each manual check and a box for the
- * answer of the assistant (jahia-store docs/validation.md).
+ * Under the table, a link opens the assistant checks of the module: for each version, the
+ * comments of its checks, and for a check that waits its prompt and a box for the answer of the
+ * assistant (jahia-store docs/validation.md).
  */
 jahiaComponent(
   {
@@ -67,19 +70,11 @@ jahiaComponent(
       statuses: labels.statuses,
     };
 
-    const versionRefreshUrl = (record: Validation): string | undefined => {
-      try {
-        const node = versionNodeOf(session, siteKey, record);
-        return node ? `${buildNodeUrl(node as never).replace(/\.html$/, "")}.refreshGitModule.do` : undefined;
-      } catch {
-        return undefined;
-      }
-    };
+    const assistantOf = renderContext.getRequest().getParameter(ASSISTANT_PARAM);
 
-    const moduleNodeOf = (record: Validation) => {
-      const node = versionNodeOf(session, siteKey, record);
+    const urlOf = (node: unknown): string | null => {
       try {
-        return node ? (node.getParent() as never) : null;
+        return node ? buildNodeUrl(node as never) : null;
       } catch {
         return null;
       }
@@ -144,17 +139,18 @@ jahiaComponent(
 
     const Module = ({ name }: { name: string }) => {
       const versions = [...(modules.get(name) ?? [])].sort(newestFirst);
-      const node = moduleNodeOf(versions[0]);
-      let url: string | null = null;
-      try {
-        url = node ? buildNodeUrl(node) : null;
-      } catch {
-        url = null;
-      }
+      // One read of the module and of its versions, whatever the number of records.
+      const stored = moduleVersionsOf(session, siteKey, name);
+      const node = stored?.module ?? null;
+      const url = urlOf(node);
+      const versionRefreshUrl = (record: Validation): string | undefined => {
+        const versionUrl = urlOf(stored?.versions.get(record.version));
+        return versionUrl ? `${versionUrl.replace(/\.html$/, "")}.refreshGitModule.do` : undefined;
+      };
       // The steps of the store, read from the record that holds the most of them.
       const widest = versions.reduce((a, b) => (b.checks.length > a.checks.length ? b : a), versions[0]);
       return (
-        <section className={styles.section} data-validation-module={name}>
+        <section className={styles.section} data-validation-module={name} id={`validation-${name}`}>
           <h2>{url ? <a href={url}>{name}</a> : name}</h2>
           <Island
             component={ValidationModuleTable}
@@ -173,9 +169,17 @@ jahiaComponent(
               labels: tableLabels,
             }}
           />
-          {versions.map((record) => (
-            <Details key={record.version} record={record} />
-          ))}
+          {assistantOf === name ? (
+            versions.map((record) => <Details key={record.version} record={record} />)
+          ) : (
+            <a
+              className={styles.assistantLink}
+              href={`?${ASSISTANT_PARAM}=${encodeURIComponent(name)}#validation-${encodeURIComponent(name)}`}
+              data-validation-assistant={name}
+            >
+              {t("validation.dashboard.assistant")}
+            </a>
+          )}
         </section>
       );
     };

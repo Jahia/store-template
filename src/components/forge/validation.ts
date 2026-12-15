@@ -139,20 +139,25 @@ export function validationsOf(session: JCRSessionWrapper, siteKey: string): Vali
   return records.sort((a, b) => b.requestedAt.localeCompare(a.requestedAt));
 }
 
-/** The version node a validation record names, under the modules repository of the site, or null. */
-export function versionNodeOf(session: JCRSessionWrapper, siteKey: string, validation: Validation): JCRNodeWrapper | null {
-  const modulePath = `/sites/${siteKey}/contents/modules-repository/${validation.moduleName}`;
+/** A module of the modules repository of the site with its version nodes by number, read once; null without the module. */
+export function moduleVersionsOf(
+  session: JCRSessionWrapper,
+  siteKey: string,
+  moduleName: string,
+): { module: JCRNodeWrapper; versions: Map<string, JCRNodeWrapper> } | null {
+  const modulePath = `/sites/${siteKey}/contents/modules-repository/${moduleName}`;
   try {
     if (!session.nodeExists(modulePath)) return null;
-    const versions = session.getNode(modulePath).getNodes();
-    while (versions.hasNext()) {
-      const node = versions.nextNode() as unknown as JCRNodeWrapper;
-      if (node.isNodeType("jnt:forgeModuleVersion") && (str(node, "versionNumber") || node.getName()) === validation.version) {
-        return node;
-      }
+    const module = session.getNode(modulePath) as unknown as JCRNodeWrapper;
+    const versions = new Map<string, JCRNodeWrapper>();
+    const children = module.getNodes();
+    while (children.hasNext()) {
+      const node = children.nextNode() as unknown as JCRNodeWrapper;
+      if (node.isNodeType("jnt:forgeModuleVersion")) versions.set(str(node, "versionNumber") || node.getName(), node);
     }
+    return { module, versions };
   } catch {
     // Unreadable module: no node.
+    return null;
   }
-  return null;
 }

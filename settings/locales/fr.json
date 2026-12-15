@@ -359,6 +359,7 @@
       "rejected": "Refusées",
       "approved": "Approuvées",
       "empty": "Rien ici.",
+      "assistant": "Afficher les contrôles de l'assistant : commentaires, prompts et réponses",
       "requestedBy": "demandée par {{user}} le {{date}}",
       "artifact": "archive",
       "prompt": "Prompt à donner à l'assistant",
