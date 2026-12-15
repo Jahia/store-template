@@ -190,7 +190,7 @@ the shared global
 status guide page), and `[data-account-name]` (the header
 account-name span - spec 25 asserts *which* username a cached page carries, so
 `[data-account-toggle]` alone is not enough), `[data-login-ready]` (the hydrated header
-sign-in form), `[data-login-link]` (the header link to a sign-in page) and
+button that opens the sign-in form), `[data-login-link]` (the header link to a sign-in page) and
 `[data-login-unavailable]` (the notice of the `login` template on the public edge).
 
 ## SonarQube

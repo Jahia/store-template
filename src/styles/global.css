@@ -1,5 +1,5 @@
 /* Store design tokens + base. Global (non-module) CSS - bundled into the
-   module's single style.css and loaded once via <AddResources> in Layout.
+   module's single style.css and loaded once via <AddResources> in Document.
 
    Palette aligned with store.jahia.com: a confident Jahia blue on a light,
    corporate surface. The accent (#0e4ea8) clears WCAG AAA (≈7.9:1) BOTH as
