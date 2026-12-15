@@ -26,7 +26,13 @@ const whiteList = {
   ...getDefaultWhiteList(),
   // Links open in the same tab: no `target` (so no reverse-tabnabbing) and no `rel`.
   // The library's safeAttrValue still strips javascript:/data:/vbscript: from href.
-  a: ["href", "title"],
+  a: ["href", "title", "id"],
+  h1: ["id"],
+  h2: ["id"],
+  h3: ["id"],
+  h4: ["id"],
+  h5: ["id"],
+  h6: ["id"],
   p: ["class"],
   span: ["class"],
   figure: ["class"],
@@ -44,8 +50,13 @@ const whiteList = {
 delete (whiteList as Record<string, unknown>).video;
 delete (whiteList as Record<string, unknown>).audio;
 
+// The store prefixes each id of a description of a git-backed module, so a link of the
+// description finds its heading and no id of the text is an id of the page.
+const DOCUMENT_ID = /^doc-[\w:.-]+$/;
+
 const filter = new FilterXSS({
   whiteList,
+  onTagAttr: (_tag, name, value) => (name === "id" && !DOCUMENT_ID.test(value) ? "" : undefined),
   // Remove disallowed tags entirely rather than escaping them, and drop the
   // CONTENT of dangerous container tags so no script/style text survives.
   stripIgnoreTag: true,
