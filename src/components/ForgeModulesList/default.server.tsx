@@ -240,10 +240,10 @@ jahiaComponent(
                     labels.status
                   )}
                 </legend>
-                {/* Alphabetical so the facet is easy to scan, as the category facet. Each status shows its short
-                    definition in a tooltip beside it, on hover and on focus of its box. */}
-                {[...statusOptions]
-                  .sort((a, b) => a.label.localeCompare(b.label))
+                {/* In the order of the status list, as the module editor and the Module statuses page, so an editor
+                    sets it in jContent. Each status shows its short definition in a tooltip beside it, on hover and on
+                    focus of its box. */}
+                {statusOptions
                   .map((s, index) => {
                     const tip = shortDefinitionHtml(s, statusGuide);
                     const id = tipId(`status-tip-${index}`);

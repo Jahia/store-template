@@ -16,8 +16,8 @@ function englishSummary(name: string): string {
 }
 
 describe("the seeded short definitions", () => {
-  it("seed the five statuses", () => {
-    expect(names).toEqual(["community", "community-reviewed", "labs", "supported", "legacy"]);
+  it("seed the five statuses, in the order of the Status filter of a new store", () => {
+    expect(names).toEqual(["supported", "community-reviewed", "community", "labs", "legacy"]);
   });
 
   // An anchor, not a Jahia internal link: a site created on the template set keeps the reference of an internal

@@ -70,7 +70,8 @@ See `docs/JS-MODULE-MIGRATION.md` for the full migration history and rationale.
   Its view and the view of each `jnt:forgeModuleStatus` define the statuses. A page shows them through a
   Content reference (`jnt:contentReference`) to the list, never through a page template.
   `statusGuideUrl` (`forge/statusGuide.ts`) links the Status filter to the page that holds such a reference.
-  The seed gives a new store that page.
+  The seed gives a new store that page. The Status filter, the module editor and the status guide show the
+  statuses in the order of the list, which an editor changes in jContent.
 - **Status tooltips**: the short definition (`summary`) of a status is rich text. The status badge of a module
   page and each status of the Status filter show it in a tooltip, and the Status label has a tooltip that links
   to the status guide (`forge/status-tip.module.css`, island `StatusTips.client.tsx`). A tooltip shows on
