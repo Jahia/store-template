@@ -6,8 +6,6 @@ the sign-in page with the `mfa-factors-*` modules.
 
 ## What the template set provides
 
-The template set provides two things.
-
 - A page template, **Store page (sign-in, no header or footer)**, with the name `login`. The
   template renders the HTML document and one `main` area, and no store header, footer or heading.
 - A header that selects its sign-in entry from the login URL that Jahia resolves for the request.

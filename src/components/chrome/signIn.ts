@@ -60,23 +60,11 @@ export function isPublicEdge(request: HeaderSource): boolean {
   return (request.getHeader(EDGE_HEADER) || "").toLowerCase() === PUBLIC_EDGE;
 }
 
-/** Code of the space. Every C0 control character has a lower code. */
-const SPACE_CODE = 0x20;
-
-/** Code of the DEL control character. */
-const DELETE_CODE = 0x7f;
-
 /**
- * Whether `url` holds a space or a control character. A browser removes a tab and a line break
- * from a URL before it reads it, so a check of the first characters must not meet them.
+ * A space or a control character. A browser removes a tab and a line break from a URL before it
+ * reads it, so a check of the first characters must not meet them.
  */
-function hasSpaceOrControl(url: string): boolean {
-  for (let index = 0; index < url.length; index++) {
-    const code = url.charCodeAt(index);
-    if (code <= SPACE_CODE || code === DELETE_CODE) return true;
-  }
-  return false;
-}
+const SPACE_OR_CONTROL = /[ \p{Cc}]/u;
 
 /**
  * Whether the header may link to `url`: a path of this server, or an http(s) URL (a login URL
@@ -86,7 +74,7 @@ function hasSpaceOrControl(url: string): boolean {
  * of Jahia's own modules never supply one; this guards the href against a provider that does.
  */
 function isLinkable(url: string): boolean {
-  if (hasSpaceOrControl(url)) return false;
+  if (SPACE_OR_CONTROL.test(url)) return false;
   if (/^https?:\/\//i.test(url)) return true;
   return url.startsWith("/") && !url.startsWith("//") && !url.startsWith("/\\");
 }
