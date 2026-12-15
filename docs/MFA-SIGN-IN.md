@@ -52,18 +52,22 @@ describes each configuration key that this file names.
 
 Do these steps in this order. The last step is the one that makes the second factor mandatory.
 
-1. Install the four modules, and enable `mfa-factors-login-ui` on the site of the store.
-2. In jContent, create a page on the template **Store page (sign-in, no header or footer)**.
+1. On a store with a public edge, make the reverse proxy refuse the sign-in requests of the
+   public edge. The section [Requests from the public edge](#requests-from-the-public-edge)
+   states which requests. Do this step before the next one, because the installation of the
+   modules opens these requests.
+2. Install the four modules, and enable `mfa-factors-login-ui` on the site of the store.
+3. In jContent, create a page on the template **Store page (sign-in, no header or footer)**.
    This file uses the path `/sites/<siteKey>/home/login`.
-3. Add the **TOTP Authentication Component** to the `main` area of the page.
-4. Publish the page.
-5. Open the page in a private browser window. The page must show the sign-in form to a visitor
+4. Add the **TOTP Authentication Component** to the `main` area of the page.
+5. Publish the page.
+6. Open the page in a private browser window. The page must show the sign-in form to a visitor
    who is not signed in.
-6. Set the configuration of the next section, except `enforcedFactors`.
-7. Flush the HTML cache in the server administration.
-8. Open the store in a private browser window. The header must show a link to the sign-in page,
+7. Set the configuration of the next section, except `enforcedFactors`.
+8. Flush the HTML cache in the server administration.
+9. Open the store in a private browser window. The header must show a link to the sign-in page,
    and the link must return to the store after sign-in.
-9. Set `enforcedFactors=totp`.
+10. Set `enforcedFactors=totp`.
 
 ## Configuration
 
@@ -99,6 +103,9 @@ A request to `/cms/login` names no site, so a `loginUrl` that is set only for th
 always apply to it. `mfa-factors-extensions` then answers 403 where it could redirect to the
 sign-in page.
 
+Jahia redirects to the value of `loginUrl` as it is, and the header links to it as it is. On a
+server that runs under a context path, start the value with that context path.
+
 With `enforcedFactors=totp`, `mfa-factors-extensions` refuses a password that arrives with no
 second factor. This applies to a POST to `/cms/login` and to an `Authorization: Basic` header on
 every endpoint. A client that is not a browser must use a personal API token.
@@ -117,18 +124,29 @@ guest. For such a request, the header shows no sign-in entry, and the `login` te
 notice in place of the sign-in component.
 
 These two rules only change what the page shows. The sign-in component sends its requests to
-`/modules/graphql`, as `upa` mutations. Only the reverse proxy can refuse these requests for the
-public edge.
+`/modules/graphql`, as `upa` mutations. The first one, `upa { mfaInitiate }`, checks a username
+and a password, and its answer tells whether the password is right.
+
+A reverse proxy that refuses `/cms/login` for the public edge does not refuse these requests,
+and the storefront needs `/modules/graphql` on the public edge. The `upa` mutations exist as
+soon as `user-password-authentication-api` is installed. So the reverse proxy must also refuse,
+for the public edge, each request to `/modules/graphql` that names the `upa` field. Without this
+rule, anyone on the internet can test passwords against the accounts of the store.
+
+This rule belongs to the configuration of the reverse proxy, which this module does not ship.
 
 ## Check the result
 
 | Check | Expected result |
 | --- | --- |
 | Open the store when signed out, from the trusted network. | The header shows a sign-in link, and no form. |
+| Read the navigation of the header. | The navigation does not list the sign-in page. |
 | Follow the link from a module page and sign in. | The browser returns to the same module page. |
 | Sign in with a user who has no authenticator. | The sign-in page shows the enrollment steps. |
 | Send a POST with a valid username and password to `/cms/login`. | Jahia redirects to the sign-in page and opens no session. |
 | Open the sign-in page with the header `X-Jahia-Edge: public`. | The page shows the notice, and no form. |
+| From the internet, send a `upa { mfaInitiate }` mutation to `/modules/graphql`. | The reverse proxy refuses the request. |
 
-The Cypress spec `43-mfaSignIn.cy.ts` runs these checks on a test site, with an ordinary user. The
-spec is in the folder `tests/cypress/e2e` of the `jahia-store` repository.
+The Cypress spec `43-mfaSignIn.cy.ts` runs these checks on a test site, with an ordinary user. It
+does not run the last check, because its test stack has no reverse proxy. The spec is in the
+folder `tests/cypress/e2e` of the `jahia-store` repository.

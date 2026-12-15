@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isHttpUrl, isPublicEdge, signInTarget, withRedirect } from "../src/components/chrome/signIn";
+import {
+  isPublicEdge,
+  isSignInTemplate,
+  signInTarget,
+  signInUrl,
+  withRedirect,
+} from "../src/components/chrome/signIn";
 
 const PAGE = "/sites/store/home.html";
 
@@ -51,6 +57,7 @@ describe("signInTarget", () => {
       mode: "link",
       url: "https://sso.example.com/login?redirect=%2Fsites%2Fstore%2Fhome.html",
     });
+    expect(signInTarget("HTTP://sso.example.com/login", PAGE).mode).toBe("link");
   });
 
   it("links to the sign-in page with no return address when there is none", () => {
@@ -66,6 +73,53 @@ describe("signInTarget", () => {
       expect(signInTarget(loginUrl, PAGE)).toEqual({ mode: "form", url: "/cms/login" });
     },
   );
+
+  // A browser removes a tab and a line break from a URL before it reads it: "/\t/host" becomes
+  // "//host", which names another host.
+  it.each([
+    "/\t/evil.example/login",
+    "/\n/evil.example/login",
+    "/\r\n\\evil.example/login",
+    "/sites/store/sign in.html",
+    "https://sso.example.com/\tlogin",
+    "/sites/store/login.html\u0000",
+  ])("falls back to the header form for the login URL %j, which holds a space or a control character", (loginUrl) => {
+    expect(signInTarget(loginUrl, PAGE)).toEqual({ mode: "form", url: "/cms/login" });
+  });
+});
+
+describe("signInUrl", () => {
+  // Stands for buildEndpointUrl on a server that runs under the context path "/jahia".
+  const withContextPath = (path: string) => `/jahia${path}`;
+
+  it("adds the context path to the login servlet, which Jahia names without one", () => {
+    expect(signInUrl({ mode: "form", url: "/cms/login" }, withContextPath)).toBe("/jahia/cms/login");
+  });
+
+  it("keeps the page of a login URL provider as it is, like the redirect of Jahia does", () => {
+    // Jahia redirects to the URL of a provider unchanged, so that URL already has the context path.
+    const url = "/jahia/sites/store/login.html?redirect=%2Fjahia%2Fsites%2Fstore%2Fhome.html";
+
+    expect(signInUrl({ mode: "link", url }, withContextPath)).toBe(url);
+  });
+
+  it("keeps a sign-in page on another host as it is", () => {
+    const url = "https://sso.example.com/login?redirect=%2Fsites%2Fstore%2Fhome.html";
+
+    expect(signInUrl({ mode: "link", url }, withContextPath)).toBe(url);
+  });
+});
+
+describe("isSignInTemplate", () => {
+  it("is true for the template of the sign-in page, which the navigation skips", () => {
+    expect(isSignInTemplate("login")).toBe(true);
+  });
+
+  it("is false for another template, and for a page that names none", () => {
+    expect(isSignInTemplate("default")).toBe(false);
+    expect(isSignInTemplate("Login")).toBe(false);
+    expect(isSignInTemplate("")).toBe(false);
+  });
 });
 
 describe("withRedirect", () => {
@@ -103,18 +157,6 @@ describe("withRedirect", () => {
 
   it("only removes the old return address when there is no new one", () => {
     expect(withRedirect("/login.html?redirect=%2Fold", "")).toBe("/login.html");
-  });
-});
-
-describe("isHttpUrl", () => {
-  it("is true for a sign-in page on another host", () => {
-    expect(isHttpUrl("https://sso.example.com/login")).toBe(true);
-    expect(isHttpUrl("HTTP://sso.example.com/login")).toBe(true);
-  });
-
-  it("is false for a page of this server", () => {
-    expect(isHttpUrl("/sites/store/login.html")).toBe(false);
-    expect(isHttpUrl("/sites/store/login.html?redirect=https%3A%2F%2Fexample.com")).toBe(false);
   });
 });
 

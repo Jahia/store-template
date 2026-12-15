@@ -6,7 +6,12 @@
    signInTarget). The display and text-decoration rules make the link look like the button:
    global.css underlines a hovered link. */
 .loginBtn {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* min-height rather than padding arithmetic for WCAG 2.2 SC 2.5.5 (44px): the text and the
+     padding alone give about 38px. */
+  min-height: 44px;
   font: inherit;
   font-weight: 600;
   font-size: 0.9rem;
