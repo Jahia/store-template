@@ -45,10 +45,11 @@ interface ValidationStepsProps {
 }
 
 /**
- * The validation of a version as a chain of steps: one per check, in the order of the checks,
- * each with its name and what it looks at, then the final "Validated" step. A step is grey until
- * it runs, orange while it waits for an answer, green once it passes and red when it fails; the
- * last step turns green when every check passed, red when the version is rejected.
+ * The validation of a version as a chain of markers: one per check, in the order of the checks,
+ * then the final "Validated" step. A marker is grey until its step runs, orange while it waits
+ * for an answer, green once it passes and red when it fails; the last one turns green when every
+ * check passed, red when the version is rejected. The name of a step, what it looks at, its
+ * status and its comments are its tooltip and its text for a screen reader.
  */
 export function ValidationSteps({ validation, steps = [], labels, action }: Readonly<ValidationStepsProps>): JSX.Element {
   const checks: (ValidationCheck | StepDefinition)[] = validation ? validation.checks : steps;
@@ -65,15 +66,22 @@ export function ValidationSteps({ validation, steps = [], labels, action }: Read
           const status: ValidationStatus | "none" = "status" in check ? check.status : "none";
           const state = stepState(status);
           const comments = "comments" in check ? check.comments : [];
+          const statusLabel = status === "none" ? labels.none : labels.statuses[status];
           return (
-            <li key={check.key} className={clsx(styles.step, styles[`step_${state}`])} data-validation-step={check.key} data-step-state={state}>
+            <li
+              key={check.key}
+              className={clsx(styles.step, styles[`step_${state}`])}
+              data-validation-step={check.key}
+              data-step-state={state}
+              title={[`${check.label}: ${statusLabel}`, check.description, ...comments].filter(Boolean).join("\n")}
+            >
               <span className={styles.stepMarker} aria-hidden="true">
                 {state === "done" ? "✓" : state === "failed" ? "✕" : index + 1}
               </span>
               <span className={styles.stepBody}>
                 <span className={styles.stepName}>{check.label}</span>
                 <span className={styles.stepDescription}>{check.description}</span>
-                <span className={styles.stepStatus}>{status === "none" ? labels.none : labels.statuses[status]}</span>
+                <span className={styles.stepStatus}>{statusLabel}</span>
                 {comments.length > 0 && (
                   <ul className={styles.stepComments}>
                     {comments.map((comment, i) => (
@@ -85,7 +93,12 @@ export function ValidationSteps({ validation, steps = [], labels, action }: Read
             </li>
           );
         })}
-        <li className={clsx(styles.step, styles.stepFinal, styles[`step_${finalState}`])} data-validation-step="validated" data-step-state={finalState}>
+        <li
+          className={clsx(styles.step, styles.stepFinal, styles[`step_${finalState}`])}
+          data-validation-step="validated"
+          data-step-state={finalState}
+          title={[finalState === "failed" ? labels.rejected : labels.validated, validation?.reason].filter(Boolean).join("\n")}
+        >
           <span className={styles.stepMarker} aria-hidden="true">
             {finalState === "done" ? "✓" : finalState === "failed" ? "✕" : "●"}
           </span>

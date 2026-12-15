@@ -95,12 +95,9 @@
   --step-color: #9aa5b5; /* grey: not done yet */
   --step-fill: #eef1f5;
   position: relative;
-  flex: 1 1 9rem;
-  min-width: 9rem;
+  flex: 0 0 3.2rem;
   display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding: 0.2rem 0.8rem 0.2rem 0;
+  padding: 0.2rem 0;
 }
 /* The line to the next step, at the height of the markers and in the colour of the step it leaves. */
 .step:not(:last-child)::after {
@@ -143,11 +140,16 @@
   justify-content: center;
 }
 
+/* The text of a step is read by a screen reader and shown as the tooltip of the step, not on the card. */
 .stepBody {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  min-width: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .stepName {
@@ -176,7 +178,7 @@
 }
 
 .stepFinal {
-  flex: 0 1 8rem;
+  flex: 0 0 1.6rem;
 }
 
 /* The dashboard */
