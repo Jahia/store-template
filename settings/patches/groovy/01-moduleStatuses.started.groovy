@@ -12,9 +12,8 @@ import org.jahia.services.usermanager.JahiaUserManagerService
 
 // Gives each store that has no module statuses the statuses that a new store gets. A store is a site on this
 // template set. The patch copies contents/module-statuses of the deployed template set, the seed of settings/import.xml,
-// with the texts of each status, and publishes it. A store that has the list keeps it, and no module changes. The
-// engine ships settings/ as META-INF/, and Jahia runs this patch once, even after a failure, so each failure logs the
-// manual fix.
+// with the texts of each status, and publishes it. A store that has the list keeps it, and no module changes. Jahia
+// runs this patch once, even after a failure, so each failure logs the manual fix.
 
 String templateSet = 'jahia-store-template'
 String listName = 'module-statuses'
@@ -99,12 +98,9 @@ try {
     log.error('Created the module statuses {}, but cannot publish them: publish them in jContent',
             created*.path.join(', '), e)
 } finally {
-    try {
-        // A thread with no request has no filter that closes the sessions of the publication.
-        if (previousUser == null && sessionFactory.getCurrentUser() != null) {
-            sessionFactory.closeAllSessions()
-        }
-    } finally {
-        sessionFactory.setCurrentUser(previousUser)
+    sessionFactory.setCurrentUser(previousUser)
+    // A thread with no request has no filter that closes the sessions of the publication.
+    if (previousUser == null) {
+        sessionFactory.closeAllSessions()
     }
 }
