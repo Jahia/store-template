@@ -27,12 +27,14 @@ const SAFE_MAVEN_SEGMENT = /^(?!\.{1,2}$)[A-Za-z0-9._-]+$/;
 
 /**
  * Download URL for a version. If a jnt:file is attached (JS modules / packages),
- * link to that genuine artifact. Otherwise (JAR modules deployed to the site's
- * Maven repo) build the MavenProxy URL from the module coordinates instead of a
- * stored absolute URL - a root-relative `/modules/mavenproxy/…` so the browser
+ * link to that genuine artifact. Otherwise build the MavenProxy URL from the
+ * module coordinates - a root-relative `/modules/mavenproxy/…` so the browser
  * resolves it against whatever scheme/host/port the storefront is served on.
- * Mirrors the catalog moduleList.jsp generation. Returns null when any
- * coordinate fails validation rather than emitting a traversable href.
+ * Mirrors the catalog moduleList.jsp generation. A version of a git-backed module
+ * takes the proxy too, never the address its repository states: the store fetches
+ * that archive itself and checks its SHA-256 (jahia-store docs/git-backed-modules.md).
+ * Returns null when any coordinate fails validation rather than emitting a
+ * traversable href.
  */
 export function versionDownloadUrl(version: JCRNodeWrapper): string | null {
   const files = getChildNodes(version, 1, 0, (n) => n.isNodeType("jnt:file"));

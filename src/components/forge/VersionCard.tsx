@@ -1,6 +1,9 @@
 import { Island } from "@jahia/javascript-modules-library";
 import styles from "./detail.module.css";
 import PublishToggle from "./PublishToggle.client";
+import RequestValidationButton, { type RequestValidationLabels } from "./RequestValidationButton.client";
+import { ValidationSteps, type StepDefinition, type ValidationStepsLabels } from "./ValidationSteps";
+import type { Validation } from "./validation";
 import VersionChangelogEditor, { type ChangelogLabels } from "./VersionChangelogEditor.client";
 import VersionDeleteButton, { type VersionDeleteLabels } from "./VersionDeleteButton.client";
 import VersionSecurityEditor, { type SecurityEditorLabels } from "./VersionSecurityEditor.client";
@@ -71,9 +74,26 @@ export interface VersionCardProps {
   released: string;
   /** Translated "Released" label. */
   releasedLabel: string;
+  /** The git tag of the version and its page on the git host, when the version declares one. */
+  tag?: { name: string; url: string | null } | null;
+  /** Translated "Tag" label. */
+  tagLabel: string;
+  /** The page of the changelog of the version on the git host, or null. */
+  changelogUrl?: string | null;
+  /** Translated "Changelog" link text. */
+  changelogLabel: string;
   publishControl?: VersionPublishControl | null;
   changelogControl?: VersionChangelogControl | null;
   deleteControl?: VersionDeleteControl | null;
+  /** The validation of the version, null when it was never validated, undefined to show nothing. */
+  validation?: Validation | null;
+  validationLabels?: ValidationStepsLabels;
+  /** The checks of the store, as steps to do while the version was never validated. */
+  validationSteps?: StepDefinition[];
+  /** Shown in place of the publish control while the version is not approved. */
+  publishBlocked?: string | null;
+  /** Owner-only control that starts the checks or runs them again (omitted for visitors). */
+  validationControl?: { siteKey: string; moduleName: string; labels: RequestValidationLabels } | null;
   /** Owner-declared security information of this version. */
   security: VersionSecurity;
   securityLabels: SecurityBadgeLabels;
@@ -92,18 +112,45 @@ export function VersionCard({
   requiresJahiaLabel,
   released,
   releasedLabel,
+  tag,
+  tagLabel,
+  changelogUrl,
+  changelogLabel,
   publishControl,
   changelogControl,
   deleteControl,
+  validation,
+  validationLabels,
+  validationSteps,
+  publishBlocked,
+  validationControl,
   security,
   securityLabels,
   securityControl,
 }: Readonly<VersionCardProps>): JSX.Element {
+  // The checks run again on demand once they are done or failed, never while one waits.
+  const validationAction =
+    validationControl && validation?.status !== "review" && validation?.status !== "pending" ? (
+      <Island
+        component={RequestValidationButton}
+        props={{
+          siteKey: validationControl.siteKey,
+          moduleName: validationControl.moduleName,
+          version: versionNumber,
+          labels: validationControl.labels,
+        }}
+      />
+    ) : null;
   return (
     <div className={styles.version} data-forge-version="">
       <div className={styles.versionHead}>
         <span className={styles.versionNumber}>{versionNumber}</span>
-        {publishControl ? (
+        {publishBlocked && (
+          <span className={styles.draft} data-publish-blocked="">
+            {publishBlocked}
+          </span>
+        )}
+        {publishControl && !publishBlocked ? (
           <Island
             component={PublishToggle}
             props={{
@@ -115,7 +162,7 @@ export function VersionCard({
             }}
           />
         ) : (
-          !published && <span className={styles.draft}>{draftLabel}</span>
+          !published && !publishBlocked && <span className={styles.draft}>{draftLabel}</span>
         )}
         {downloadUrl && (
           <a className={styles.download} href={downloadUrl}>
@@ -164,6 +211,9 @@ export function VersionCard({
       {changeLogHtml && (
         <div className={styles.changelog} dangerouslySetInnerHTML={{ __html: changeLogHtml }} />
       )}
+      {validation !== undefined && validationLabels && (
+        <ValidationSteps validation={validation} steps={validationSteps} labels={validationLabels} action={validationAction} />
+      )}
       {changelogControl && (
         <Island
           component={VersionChangelogEditor}
@@ -176,7 +226,7 @@ export function VersionCard({
           }}
         />
       )}
-      {(requiresJahia || released) && (
+      {(requiresJahia || released || tag || changelogUrl) && (
         <footer className={styles.versionFooter}>
           {requiresJahia && (
             <span>
@@ -186,6 +236,25 @@ export function VersionCard({
           {released && (
             <span>
               <strong>{releasedLabel}</strong> {released}
+            </span>
+          )}
+          {tag && (
+            <span data-version-tag="">
+              <strong>{tagLabel}</strong>{" "}
+              {tag.url ? (
+                <a href={tag.url} rel="noopener">
+                  {tag.name}
+                </a>
+              ) : (
+                tag.name
+              )}
+            </span>
+          )}
+          {changelogUrl && (
+            <span>
+              <a href={changelogUrl} rel="noopener" data-version-changelog="">
+                {changelogLabel}
+              </a>
             </span>
           )}
         </footer>

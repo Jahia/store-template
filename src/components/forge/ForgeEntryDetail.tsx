@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import clsx from "clsx";
 import styles from "./detail.module.css";
 import { forgeAuthor, forgeCategoryNames, forgeIconUrl, isMediaFile } from "./forgeCard";
-import { str, bool, strValues, jcrWorkspace } from "./nodeProps";
+import { str, bool, strValues, isExternalNode, jcrWorkspace, managesCompanyOf } from "./nodeProps";
 import { sanitizeHtml } from "./sanitizeHtml";
 import {
   latestReleaseDate,
@@ -32,6 +32,9 @@ import EditMediaShortcut from "./EditMediaShortcut.client";
 import PublishToggle from "./PublishToggle.client";
 import DetailTabs from "./DetailTabs.client";
 import VersionsDialog from "./VersionsDialog.client";
+import GitRefreshButton from "./GitRefreshButton.client";
+import GitStatusSelect from "./GitStatusSelect.client";
+import ModuleDeleteButton from "./ModuleDeleteButton.client";
 import { DetailInfoRail } from "./DetailInfoRail";
 import { DetailVersionsDialog } from "./DetailVersionsDialog";
 import { DependencyLists } from "./DependencyLists";
@@ -144,10 +147,41 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const screenshotsPath = childPath(node, "screenshots");
   const videoNode = node.hasNode("video") ? node.getNode("video") : null;
   const { provider: videoProvider, identifier: videoId } = videoSettings(videoNode);
-  const canEdit = node.hasPermission("jcr:write");
-  // Owners manage drafts from this list; everyone else only ever sees released
-  // versions - mirrors the module-level published gate above (line 85).
-  const versions = sortedVersionNodes(node).filter((v) => canEdit || bool(v, "published"));
+  // A git-backed module is read from its repository (jahia-store docs/git-backed-modules.md):
+  // nothing on it is edited here. The developer who registered it, the administrator of the
+  // store and a store administrator refresh it from the repository, or remove it from the store.
+  const gitBacked = isExternalNode(node);
+  const canEdit = node.hasPermission("jcr:write") && !gitBacked;
+  const canRefresh =
+    gitBacked &&
+    renderContext.isLoggedIn() &&
+    (str(node, "jcr:createdBy") === renderContext.getUser().getUsername() ||
+      renderContext.getSite().hasPermission("siteAdminForgeSettings") ||
+      renderContext.getSite().hasPermission("jahiaForgeModerateModule") ||
+      managesCompanyOf(node));
+  const nodeUrl = buildNodeUrl(node).replace(/\.html$/, "");
+  const refreshActionUrl = `${nodeUrl}.refreshGitModule.do`;
+  const GIT_LABELS = {
+    refresh: t("detail.git.refresh"),
+    refreshing: t("detail.git.refreshing"),
+    refreshed: t("detail.git.refreshed"),
+    error: t("detail.git.error"),
+  };
+  const DELETE_LABELS = {
+    remove: t(gitBacked ? "detail.delete.unregister" : "detail.delete.remove"),
+    confirmPrompt: t(gitBacked ? "detail.delete.confirmUnregister" : "detail.delete.confirmPrompt"),
+    confirm: t("detail.delete.confirm"),
+    cancel: t("detail.delete.cancel"),
+    deleting: t("detail.delete.deleting"),
+    error: t("detail.delete.error"),
+  };
+  // The editors of the module see its drafts: the owner of a local module, and the developer
+  // who registered a git-backed one, whose disabled versions are served unpublished. Everyone
+  // else only ever sees released versions - mirrors the module-level published gate above.
+  const editor = canEdit || canRefresh;
+  const versions = sortedVersionNodes(node).filter((v) => editor || bool(v, "published"));
+  // Where the browser goes once the module is removed: the My modules page of the site.
+  const myModulesUrl = `${renderContext.getSite().getPath()}/home/my-modules.html`;
   // The Versions popup renders one page of these, selected by the URL (SEC-857). The header count,
   // the release date and the latest download still read the whole list.
   const versionsParam = renderContext.getRequest().getParameter(VERSIONS_PAGE_PARAM);
@@ -181,9 +215,11 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const authorURL = str(node, "authorURL");
   const released = latestReleaseDate(versions);
   const requiresJahia = requiredJahiaVersion(versions[0]);
-  // Prominent download for the newest version (mirrors store.jahia.com's title CTA).
-  const latestVersionNumber = versions[0] ? str(versions[0], "versionNumber") : "";
-  const latestDownloadUrl = versions[0] ? versionDownloadUrl(versions[0]) : null;
+  // Prominent download for the newest RELEASED version (mirrors store.jahia.com's title CTA):
+  // an editor sees drafts and disabled versions in the list, not in the download button.
+  const latest = versions.find((v) => bool(v, "published")) ?? versions[0];
+  const latestVersionNumber = latest ? str(latest, "versionNumber") : "";
+  const latestDownloadUrl = latest ? versionDownloadUrl(latest) : null;
   // Two queries at most, none for a package; versions[0] is already in hand.
   const { dependencies, dependants } = forgeDependencyGraph(node, versions[0]);
 
@@ -193,11 +229,21 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const hasOverview = Boolean(description || videoNode || shots.length);
   const hasInstall = Boolean(howToInstall || faq);
   const hasLicense = Boolean(license);
+  // The tabs the module declares itself (a git-backed module lists them in its store.json), each
+  // a jnt:forgeTab child of `tabs` with a title and a richtext content, in the order of the list.
+  const customTabs = node.hasNode("tabs")
+    ? getChildNodes(node.getNode("tabs"), 50, 0, (n) => n.isNodeType("jnt:forgeTab")).map((tab) => ({
+        id: `tab-${tab.getName()}`,
+        label: str(tab, "jcr:title") || tab.getName(),
+        html: sanitizeHtml(str(tab, "content")),
+      }))
+    : [];
   // Versions are no longer a tab — they open in a popup (VersionsDialog) from the header.
   const tabs: TabDef[] = [
     ...(hasOverview ? [{ id: "overview", label: t("detail.tabs.overview") }] : []),
     ...(hasInstall ? [{ id: "install", label: t("detail.tabs.install") }] : []),
     ...(hasLicense ? [{ id: "license", label: t("detail.tabs.license") }] : []),
+    ...customTabs.map(({ id, label }) => ({ id, label })),
   ];
   // May be empty (a module with only versions) — guard the tablist + default panel.
   const defaultTab = tabs[0]?.id ?? "";
@@ -261,6 +307,40 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
         </div>
       </header>
 
+      {canRefresh && (
+        <div className={styles.ownerBar} data-git-bar="">
+          <span className={styles.muted}>
+            {t("detail.git.readFrom")}{" "}
+            {codeRepository ? <a href={codeRepository}>{codeRepository}</a> : null}
+          </span>
+          <Island
+            component={GitStatusSelect}
+            props={{
+              actionUrl: `${nodeUrl}.setGitModuleStatus.do`,
+              status: storedStatus,
+              options: statusChoices.map((s) => ({ value: s.value, label: s.label })),
+              labels: {
+                status: t("detail.git.status"),
+                saving: t("detail.git.statusSaving"),
+                error: t("detail.git.statusError"),
+              },
+            }}
+          />
+          <Island component={GitRefreshButton} props={{ actionUrl: refreshActionUrl, labels: GIT_LABELS }} />
+          <Island
+            component={ModuleDeleteButton}
+            props={{
+              path: node.getPath(),
+              workspace,
+              unregisterActionUrl: `${nodeUrl}.unregisterGitModule.do`,
+              backUrl: myModulesUrl,
+              title,
+              labels: DELETE_LABELS,
+            }}
+          />
+        </div>
+      )}
+
       {canEdit && (
         <div className={styles.ownerBar} data-owner-bar="">
           <Island
@@ -297,6 +377,17 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
               videoId,
               hasVideo: Boolean(videoNode),
               labels: EDITOR_LABELS,
+            }}
+          />
+          <Island
+            component={ModuleDeleteButton}
+            props={{
+              path: node.getPath(),
+              workspace,
+              unregisterActionUrl: null,
+              backUrl: myModulesUrl,
+              title,
+              labels: DELETE_LABELS,
             }}
           />
         </div>
@@ -383,6 +474,12 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
           <div className={styles.richtext} dangerouslySetInnerHTML={{ __html: license }} />
         </div>
       )}
+
+      {customTabs.map(({ id, html }) => (
+        <div key={id} {...panelProps(id, defaultTab)} className={styles.panel}>
+          <div className={styles.richtext} dangerouslySetInnerHTML={{ __html: html }} />
+        </div>
+      ))}
 
           {/* Dependencies, like Versions above, are intentionally not a tab: this section is a
               sibling of the tab panels so it stays visible under every tab, not scoped to one.

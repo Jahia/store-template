@@ -1,6 +1,8 @@
 import { buildNodeUrl, jahiaComponent } from "@jahia/javascript-modules-library";
+import { useTranslation } from "react-i18next";
 import { ForgeEntryCard } from "~/components/forge/ForgeEntryCard";
 import { excerpt, forgeAuthor, forgeCategoryNames, forgeIconUrl } from "~/components/forge/forgeCard";
+import { isExternalNode } from "~/components/forge/nodeProps";
 import { forgeStatuses, shownForgeStatus } from "~/components/forge/forgeStatuses";
 
 interface ForgeEntryProps {
@@ -19,6 +21,7 @@ jahiaComponent(
     properties: { "cache.mainResource": "true" },
   },
   ({ "jcr:title": title, description, status }: ForgeEntryProps, { currentNode, renderContext }) => {
+    const { t } = useTranslation();
     return (
       <ForgeEntryCard
         title={title || currentNode.getName()}
@@ -28,6 +31,8 @@ jahiaComponent(
         status={status ? shownForgeStatus(forgeStatuses(currentNode.getSession(), renderContext), status) : undefined}
         author={forgeAuthor(currentNode)}
         categories={forgeCategoryNames(currentNode)}
+        // A git-backed module is read from its repository; a local one was uploaded.
+        source={isExternalNode(currentNode) ? { kind: "git", label: t("card.source.git") } : undefined}
       />
     );
   },

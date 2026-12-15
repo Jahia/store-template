@@ -78,7 +78,18 @@
     "submit": "Téléverser le module",
     "submitting": "Téléversement…",
     "pickFile": "Veuillez d'abord choisir un paquet de module.",
-    "error": "Échec du téléversement - veuillez réessayer."
+    "error": "Échec du téléversement - veuillez réessayer.",
+    "git": {
+      "intro": "Ou enregistrez un dépôt git : le store lit son store.json et les versions qu'il liste.",
+      "urlLabel": "Dépôt git (lien https)",
+      "companyLabel": "Société",
+      "groupLabel": "Groupe pour lequel le module est enregistré",
+      "branchLabel": "Branche qui contient store.json (facultatif)",
+      "submit": "Enregistrer le dépôt",
+      "submitting": "Lecture du dépôt…",
+      "missingUrl": "Veuillez saisir le lien https du dépôt.",
+      "error": "Échec de l'enregistrement - veuillez réessayer."
+    }
   },
   "detail": {
     "tabs": {
@@ -125,7 +136,27 @@
       "older": "Versions plus anciennes",
       "range": "Versions {{from}} à {{to}} sur {{total}}"
     },
-    "editScreenshots": "Modifier les captures d'écran"
+    "editScreenshots": "Modifier les captures d'écran",
+    "git": {
+      "readFrom": "Lu depuis le dépôt git",
+      "refresh": "Rafraîchir depuis git",
+      "refreshing": "Lecture du dépôt…",
+      "status": "Statut",
+      "statusSaving": "Enregistrement…",
+      "statusError": "Le statut n'a pas été enregistré - veuillez réessayer.",
+      "refreshed": "Rafraîchi",
+      "error": "Échec du rafraîchissement - veuillez réessayer."
+    },
+    "delete": {
+      "remove": "Supprimer le module",
+      "unregister": "Retirer du store",
+      "confirmPrompt": "Supprimer ce module et toutes ses versions ?",
+      "confirmUnregister": "Retirer ce module du store ? Le dépôt n'est pas modifié.",
+      "confirm": "Supprimer",
+      "cancel": "Annuler",
+      "deleting": "Suppression…",
+      "error": "Impossible de retirer le module - vérifiez vos droits et réessayez."
+    }
   },
   "publish": {
     "module": {
@@ -238,7 +269,8 @@
       "error": "Échec de l'enregistrement - vérifiez vos autorisations et réessayez.",
       "tooLong": "Ce journal des modifications est trop long pour être enregistré. Il contient au plus {{max}} caractères.",
       "ariaLabel": "Journal des modifications",
-      "loading": "Chargement de l'éditeur…"
+      "loading": "Chargement de l'éditeur…",
+      "link": "Changelog sur le dépôt"
     },
     "delete": {
       "remove": "Supprimer la version",
@@ -248,6 +280,8 @@
       "deleting": "Suppression…",
       "error": "Impossible de supprimer la version - vérifiez vos autorisations et réessayez."
     },
+    "disabled": "désactivée",
+    "tag": "Tag",
     "security": {
       "badge": "Correctif de sécurité",
       "source": "signalé par le propriétaire du module",
@@ -291,5 +325,61 @@
     "next": "Suivant",
     "title": "Visionneuse de captures d'écran",
     "image": "Capture d'écran"
+  },
+  "card": {
+    "source": {
+      "git": "Git"
+    }
+  },
+  "validation": {
+    "title": "Validation",
+    "reason": "Motif :",
+    "request": "Valider",
+    "requesting": "Validation…",
+    "error": "La validation n'a pas pu être mise à jour - vérifiez vos droits et réessayez.",
+    "publishBlocked": "Approbation requise avant publication",
+    "status": {
+      "none": "Non validée",
+      "pending": "En attente",
+      "approved": "Approuvée",
+      "review": "En attente de revue",
+      "rejected": "Refusée"
+    },
+    "dashboard": {
+      "saving": "Enregistrement de la version",
+      "saved": "Enregistré : version",
+      "version": "Version",
+      "status": "Statut",
+      "checkAll": "Tout valider",
+      "declineReason": "Motif du refus",
+      "decline": "Refuser",
+      "refreshVersion": "Actualiser",
+      "forbidden": "Le tableau de bord des validations est réservé aux administrateurs du store.",
+      "waiting": "En attente de validation",
+      "rejected": "Refusées",
+      "approved": "Approuvées",
+      "empty": "Rien ici.",
+      "assistant": "Afficher les contrôles de l'assistant : commentaires, prompts et réponses",
+      "requestedBy": "demandée par {{user}} le {{date}}",
+      "artifact": "archive",
+      "prompt": "Prompt à donner à l'assistant",
+      "copy": "Copier le prompt",
+      "copied": "Copié",
+      "answerPlaceholder": "Collez ici la réponse de l'assistant : le JSON qu'il renvoie, ou un texte commençant par approved, rejected ou review",
+      "record": "Enregistrer la réponse",
+      "recording": "Enregistrement…",
+      "invalidate": "Invalider cette version",
+      "reasonPlaceholder": "Pourquoi cette version ne doit pas être publique",
+      "confirmInvalidate": "Invalider",
+      "cancel": "Annuler",
+      "invalidating": "Invalidation…"
+    },
+    "steps": {
+      "validated": "Validée",
+      "rejected": "Refusée",
+      "none": "Pas encore lancée",
+      "start": "Lancer la validation",
+      "again": "Valider à nouveau"
+    }
   }
 }

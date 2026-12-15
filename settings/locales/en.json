@@ -78,7 +78,18 @@
     "submit": "Upload module",
     "submitting": "Uploading…",
     "pickFile": "Please choose a module package first.",
-    "error": "Upload failed - please try again."
+    "error": "Upload failed - please try again.",
+    "git": {
+      "intro": "Or register a git repository: the store reads its store.json and the versions it lists.",
+      "urlLabel": "Git repository (https link)",
+      "companyLabel": "Company",
+      "groupLabel": "Group the module is registered for",
+      "branchLabel": "Branch that holds store.json (optional)",
+      "submit": "Register repository",
+      "submitting": "Reading the repository…",
+      "missingUrl": "Please enter the https link of the repository.",
+      "error": "Registration failed - please try again."
+    }
   },
   "detail": {
     "tabs": {
@@ -125,7 +136,27 @@
       "older": "Older versions",
       "range": "Versions {{from}}–{{to}} of {{total}}"
     },
-    "editScreenshots": "Edit screenshots"
+    "editScreenshots": "Edit screenshots",
+    "git": {
+      "readFrom": "Read from the git repository",
+      "refresh": "Refresh from git",
+      "refreshing": "Reading the repository…",
+      "status": "Status",
+      "statusSaving": "Saving…",
+      "statusError": "The status was not saved - please try again.",
+      "refreshed": "Refreshed",
+      "error": "Refresh failed - please try again."
+    },
+    "delete": {
+      "remove": "Delete module",
+      "unregister": "Remove from the store",
+      "confirmPrompt": "Delete this module and all its versions?",
+      "confirmUnregister": "Remove this module from the store? The repository is untouched.",
+      "confirm": "Delete",
+      "cancel": "Cancel",
+      "deleting": "Deleting…",
+      "error": "Could not remove the module - check your permissions and try again."
+    }
   },
   "publish": {
     "module": {
@@ -238,7 +269,8 @@
       "error": "Save failed - check your permissions and try again.",
       "tooLong": "This changelog is too long to save. It holds at most {{max}} characters.",
       "ariaLabel": "Changelog",
-      "loading": "Loading editor…"
+      "loading": "Loading editor…",
+      "link": "Changelog on the repository"
     },
     "delete": {
       "remove": "Remove version",
@@ -248,6 +280,8 @@
       "deleting": "Deleting…",
       "error": "Could not remove the version - check your permissions and try again."
     },
+    "disabled": "disabled",
+    "tag": "Tag",
     "security": {
       "badge": "Security fix",
       "source": "reported by the module owner",
@@ -291,5 +325,61 @@
     "next": "Next",
     "title": "Screenshot viewer",
     "image": "Screenshot"
+  },
+  "card": {
+    "source": {
+      "git": "Git"
+    }
+  },
+  "validation": {
+    "title": "Validation",
+    "reason": "Reason:",
+    "request": "Validate",
+    "requesting": "Validating…",
+    "error": "The validation could not be updated - check your permissions and try again.",
+    "publishBlocked": "Approval required before publishing",
+    "status": {
+      "none": "Not validated",
+      "pending": "Pending",
+      "approved": "Approved",
+      "review": "Waiting for review",
+      "rejected": "Rejected"
+    },
+    "dashboard": {
+      "saving": "Saving version",
+      "saved": "Saved: version",
+      "version": "Version",
+      "status": "Status",
+      "checkAll": "Check all",
+      "declineReason": "Declined reason",
+      "decline": "Decline",
+      "refreshVersion": "Refresh",
+      "forbidden": "The validation dashboard is for store administrators.",
+      "waiting": "Waiting for validation",
+      "rejected": "Rejected",
+      "approved": "Approved",
+      "empty": "Nothing here.",
+      "assistant": "Show the assistant checks: comments, prompts and answers",
+      "requestedBy": "requested by {{user}} on {{date}}",
+      "artifact": "archive",
+      "prompt": "Prompt to give to the assistant",
+      "copy": "Copy the prompt",
+      "copied": "Copied",
+      "answerPlaceholder": "Paste the answer of the assistant here: the JSON it returns, or a text starting with approved, rejected or review",
+      "record": "Record the answer",
+      "recording": "Recording…",
+      "invalidate": "Invalidate this version",
+      "reasonPlaceholder": "Why this version must not be public",
+      "confirmInvalidate": "Invalidate",
+      "cancel": "Cancel",
+      "invalidating": "Invalidating…"
+    },
+    "steps": {
+      "validated": "Validated",
+      "rejected": "Rejected",
+      "none": "Not run yet",
+      "start": "Start the validation",
+      "again": "Validate again"
+    }
   }
 }

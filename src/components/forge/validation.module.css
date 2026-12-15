@@ -1,0 +1,356 @@
+.summary {
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+}
+.pending {
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+}
+.approved {
+  background: #e7f6ec;
+  color: #0d4a2b;
+}
+.review {
+  background: #fff4e0;
+  color: #6b4300;
+}
+.rejected {
+  background: #fde8ec;
+  color: #92052b;
+}
+
+.reason {
+  margin: 0.3rem 0 0;
+  color: #92052b;
+}
+
+.checks {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.checkLabel {
+  min-width: 7rem;
+  font-weight: 600;
+}
+
+.comments {
+  flex-basis: 100%;
+  margin: 0.1rem 0 0 1rem;
+  padding: 0;
+  list-style: disc inside;
+  color: var(--color-text-muted);
+}
+
+/* The steps of a validation */
+.steps {
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+}
+
+.stepsHead {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.4rem;
+}
+
+.chain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+}
+
+.step {
+  --step-color: #9aa5b5; /* grey: not done yet */
+  --step-fill: #eef1f5;
+  position: relative;
+  flex: 1 1 6rem;
+  min-width: 6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.2rem 0.8rem 0.2rem 0;
+}
+/* The line to the next step, at the height of the markers and in the colour of the step it leaves. */
+.step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(0.2rem + 0.8rem - 1.5px);
+  left: 1.6rem;
+  right: 0;
+  height: 3px;
+  background: var(--step-color);
+  z-index: 0;
+}
+.step_progress {
+  --step-color: #e08a00; /* orange: in progress */
+  --step-fill: #fff4e0;
+}
+.step_done {
+  --step-color: #1b8f4a; /* green: done */
+  --step-fill: #e7f6ec;
+}
+.step_failed {
+  --step-color: #c9184a; /* red: failed */
+  --step-fill: #fde8ec;
+}
+
+.stepMarker {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  border: 3px solid var(--step-color);
+  background: var(--step-fill);
+  color: var(--step-color);
+  font-weight: 700;
+  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* What a step looks at, its status and its comments: read by a screen reader and shown as the tooltip of the step, not on the card. */
+.stepMore {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.stepName {
+  font-weight: 700;
+  color: var(--step-color);
+}
+
+.stepDescription {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.stepStatus {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--step-color);
+}
+
+.stepComments {
+  margin: 0.2rem 0 0;
+  padding-left: 1rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.stepFinal {
+  flex: 0 1 6rem;
+}
+
+/* The dashboard */
+.dashboard {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.moduleHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1.2rem;
+  margin: 0 0 0.6rem;
+}
+
+.section h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.assistantLink {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.record {
+  border: 1px solid var(--color-border, #dde3ec);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.8rem;
+  background: var(--color-surface, #fff);
+}
+
+.recordHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.recordTitle {
+  font-weight: 700;
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.prompt {
+  margin: 0.4rem 0 0;
+}
+
+.prompt summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.promptText {
+  white-space: pre-wrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  background: var(--color-surface-2);
+  padding: 0.6rem;
+  border-radius: 6px;
+  max-height: 18rem;
+  overflow: auto;
+}
+
+.answer {
+  width: 100%;
+  min-height: 5rem;
+  margin: 0.4rem 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 0.4rem;
+}
+
+.input {
+  flex: 1 1 16rem;
+  padding: 0.35rem 0.5rem;
+}
+
+.error {
+  font-size: 0.85rem;
+  color: #92052b;
+}
+
+.empty {
+  color: var(--color-text-muted);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.8rem;
+  font-size: 0.9rem;
+}
+
+.table th,
+.table td {
+  border-bottom: 1px solid var(--color-border, #dde3ec);
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.table input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.table input[data-rejected="true"] {
+  outline: 2px solid var(--color-danger, #c0392b);
+}
+
+.feedback {
+  min-height: 1.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.feedback[data-validation-feedback="saved"] {
+  color: var(--color-success, #1e8449);
+}
+
+.rowBusy {
+  opacity: 0.6;
+}
+
+.rowSaved {
+  background: var(--color-success-soft, #e8f6ee);
+  transition: background 0.6s;
+}
+
+.spinner {
+  display: inline-block;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--color-border, #dde3ec);
+  border-top-color: var(--color-primary, #0a6ed1);
+  border-radius: 50%;
+  animation: validation-spin 0.7s linear infinite;
+}
+
+@keyframes validation-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

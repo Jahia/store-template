@@ -48,6 +48,7 @@ function mockVersion({
   };
   return {
     getParent: () => module,
+    getProvider: () => ({ isDefault: () => true }),
     hasProperty: (p: string) => p === "versionNumber",
     getProperty: () => ({ getString: () => versionNumber }),
     getName: () => versionNumber,
@@ -73,6 +74,47 @@ describe("versionDownloadUrl (MavenProxy URL grammar guard)", () => {
 
   it("returns null when a coordinate is missing", () => {
     expect(versionDownloadUrl(mockVersion({ groupId: "" }))).toBeNull();
+  });
+});
+
+/**
+ * Version-node stub with a declared `url` plus the coordinates: of a git-backed module (served
+ * by an external provider) by default, or of the default provider, as legacy data may carry.
+ */
+function mockDeclared(url: string, defaultProvider = false) {
+  const props: Record<string, string> = { versionNumber: "1.1.0", url };
+  const module = {
+    hasProperty: (p: string) => p === "groupId",
+    getProperty: () => ({ getString: () => "org.jahia.community.samples" }),
+    getResolveSite: () => ({ getSiteKey: () => "store" }),
+    getName: () => "sample-module",
+  };
+  return {
+    getParent: () => module,
+    getProvider: () => ({ isDefault: () => defaultProvider }),
+    hasProperty: (p: string) => Object.hasOwn(props, p),
+    getProperty: (p: string) => ({ getString: () => props[p] }),
+    getName: () => "1.1.0",
+  } as never;
+}
+
+describe("versionDownloadUrl (a version that declares its artefact URL)", () => {
+  it("links a git-backed version to the proxy of the store, never to the URL it declares", () => {
+    expect(versionDownloadUrl(mockDeclared("https://github.com/org/m/releases/download/v1.1.0/m-1.1.0.jar"))).toBe(
+      "/modules/mavenproxy/store/org/jahia/community/samples/sample-module/1.1.0/sample-module-1.1.0.jar",
+    );
+  });
+
+  it("ignores a stale url on a version of the default provider (pre-5.0.0 data) and links the proxy", () => {
+    expect(versionDownloadUrl(mockDeclared("https://old-store.example.com/download/m-1.1.0.jar", true))).toBe(
+      "/modules/mavenproxy/store/org/jahia/community/samples/sample-module/1.1.0/sample-module-1.1.0.jar",
+    );
+  });
+
+  it("never emits a declared URL as a link, whatever its scheme", () => {
+    expect(versionDownloadUrl(mockDeclared("javascript:alert(1)"))).toBe(
+      "/modules/mavenproxy/store/org/jahia/community/samples/sample-module/1.1.0/sample-module-1.1.0.jar",
+    );
   });
 });
 

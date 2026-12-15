@@ -77,4 +77,15 @@ describe("sanitizeHtml", () => {
     // The cut ends on the last ">" before the maximum, which may open the next paragraph.
     expect(out.endsWith(">")).toBe(true);
   });
+
+  it("keeps the id of a heading or an anchor only when the store prefixed it", () => {
+    const out = sanitizeHtml(
+      '<h2 id="doc-faq">FAQ</h2><a id="doc-ui"></a><a href="#doc-faq">FAQ</a><h3 id="forge-module-card">x</h3><p id="doc-p">p</p>',
+    );
+    expect(out).toContain('<h2 id="doc-faq">FAQ</h2>');
+    expect(out).toContain('<a id="doc-ui"></a>');
+    expect(out).toContain('href="#doc-faq"');
+    expect(out).not.toContain("forge-module-card");
+    expect(out).not.toContain("doc-p");
+  });
 });
