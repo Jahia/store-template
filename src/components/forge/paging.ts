@@ -8,6 +8,14 @@ export const VERSIONS_PAGE_SIZE = 20;
 /** Query parameter that selects the page of the Versions popup. Part of the page's cache key. */
 export const VERSIONS_PAGE_PARAM = "versions";
 
+/** Modules per page of a storefront list that stores no page size, such as the list of a new store. */
+export const MODULES_PAGE_SIZE = 50;
+
+/** Page size of a storefront list: its `nbOfModulePerPage` when above 0, else `MODULES_PAGE_SIZE`. */
+export function modulesPageSize(nbOfModulePerPage: number | null | undefined): number {
+  return nbOfModulePerPage && nbOfModulePerPage > 0 ? Number(nbOfModulePerPage) : MODULES_PAGE_SIZE;
+}
+
 export interface Page<T> {
   items: T[];
   /** 1-based number of the page returned. */
