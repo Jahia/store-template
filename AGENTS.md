@@ -59,6 +59,8 @@ See `docs/JS-MODULE-MIGRATION.md` for the full migration history and rationale.
   `settings/import.xml` seeds a working store on every jahia-store-template site.
   `Document` (`templates/Document.tsx`) is the HTML document; `Layout` adds the store chrome
   around it. The `login` template uses `Document` alone - see "Sign-in" below.
+- **Module patches** live in `settings/patches/groovy/`. The engine ships `settings/` as `META-INF/`, and
+  Jahia runs each `*.started.groovy` once, when the template set starts, even after a failure.
 - **Sign-in**: the header picks its sign-in entry from `URLGenerator.getLogin()`
   (`chrome/signIn.ts#signInTarget`): Jahia's own `/cms/login` servlet keeps the header form
   (`Login.client.tsx`); a page supplied by a login URL provider (`mfa-factors-extensions`)
@@ -152,7 +154,7 @@ src/
     ForgeModulesList/, ForgeMyModulesList/, FileUpload/   server views
     ForgeModuleStatusList/, ForgeModuleStatus/   status guide views
   lib/            graphql.ts (gqlRequest + gqlUpload multipart), helpers
-settings/         import.xml (seed structure) + locales
+settings/         import.xml (seed structure) + locales + patches/groovy (module patches)
 docs/             JS-MODULE-MIGRATION.md, SECURITY-CSP.md, MFA-SIGN-IN.md
 dist/             build output (client islands, server bundle, package.tgz)
 ```

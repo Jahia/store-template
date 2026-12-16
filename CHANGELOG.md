@@ -10,8 +10,11 @@ dependency `jahia-store=[5.3,6)`.
 - **Statuses as content.** The Status filter, the status badge, the module editor and the Information rail
   read the module statuses of the store, in *contents/module-statuses*, and show their titles. A status that
   an administrator edits in jContent shows once it is published, with no release. A new store gets five
-  statuses, with English and French texts, from the import of the template set. An existing store imports
-  them once, as the changelog of `jahia-store` 5.3.0 states.
+  statuses, with English and French texts, from the import of the template set.
+- **Statuses of an existing store.** When this version starts, it gives the same statuses to each store that
+  has none, and publishes them. A store that has *contents/module-statuses* keeps it as it is, and no module
+  changes its status. Jahia runs this once. If its log then shows an error about the module statuses, follow
+  the steps of the changelog of `jahia-store` 5.3.0.
 - **Community (reviewed) status**, with an accent badge and a medal icon.
 - **Status definitions.** The status list shows the title and the rich-text definition of each status, in
   order. An editor shows it on any page with a Content reference to *contents/module-statuses*, added in the
