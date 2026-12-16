@@ -1,0 +1,80 @@
+/* The tooltip of a status: its short definition, rich text with links, on hover, focus or tap (StatusTips).
+   WCAG 2.2 SC 1.4.13: the transparent border joins the tooltip to its trigger, so the pointer moves onto it
+   and clicks a link; Escape hides it. */
+.tip {
+  position: relative;
+}
+
+.body {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 5;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 9rem)); /* clear of the icon of a module page on a phone */
+  border-top: 6px solid transparent;
+  background-clip: padding-box;
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px / 12px 12px 6px 6px; /* 6px inside the transparent top border */
+  background-color: var(--color-navy);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+}
+
+.tip:hover > .body,
+.tip:focus-within > .body,
+.tip[data-tip-open] > .body {
+  display: block;
+}
+
+.tip[data-tip-dismissed] > .body {
+  display: none;
+}
+
+.body p,
+.body ul,
+.body ol {
+  margin: 0;
+}
+
+.body * + p,
+.body * + ul,
+.body * + ol {
+  margin-top: 0.35rem;
+}
+
+.body ul,
+.body ol {
+  padding-left: 1.1rem;
+}
+
+.body a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.body a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* A tooltip that opens beside its trigger, as in the Status filter: a list keeps its next item reachable. */
+@media (min-width: 801px) {
+  .aside > .body {
+    top: -0.25rem;
+    left: 100%;
+    border-top: 0;
+    border-left: 8px solid transparent;
+    border-radius: 14px 6px 6px 14px / 6px; /* 6px inside the transparent left border */
+  }
+}

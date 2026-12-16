@@ -9,6 +9,7 @@ import type { JCRNodeWrapper, JCRSessionWrapper } from "org.jahia.services.conte
 import { useTranslation } from "react-i18next";
 import clsx from "clsx";
 import styles from "./detail.module.css";
+import tipStyles from "./status-tip.module.css";
 import { forgeAuthor, forgeCategoryNames, forgeIconUrl, isMediaFile } from "./forgeCard";
 import { str, bool, strValues, jcrWorkspace } from "./nodeProps";
 import { sanitizeHtml } from "./sanitizeHtml";
@@ -21,9 +22,9 @@ import {
 import { forgeDependencyGraph } from "./dependencies";
 import { pageOf, VERSIONS_PAGE_PARAM, VERSIONS_PAGE_SIZE } from "./paging";
 import { forgeCategoryOptions } from "./forgeFacets";
-import { editorStatuses, findForgeStatus, forgeStatuses, shownForgeStatus } from "./forgeStatuses";
-import StatusTooltipDismiss from "./StatusTooltipDismiss.client";
-import { statusGuideAnchor, statusGuideUrl } from "./statusGuide";
+import { editorStatuses, forgeStatuses, shownForgeStatus } from "./forgeStatuses";
+import StatusTips from "./StatusTips.client";
+import { shortDefinitionHtml, statusGuideUrl } from "./statusGuide";
 import { ReviewedMedal } from "./ReviewedMedal";
 import { buildEditorLabels } from "./editorLabels";
 import Lightbox from "./Lightbox.client";
@@ -135,10 +136,9 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
   const shown = storedStatus ? shownForgeStatus(statuses, storedStatus) : undefined;
   const status = shown?.value;
   const statusLabel = shown?.label;
-  const statusSummary = shown?.summary;
-  // The guide defines only the statuses of the store, so a value that none matches gets no link.
-  const statusGuide = findForgeStatus(statuses, storedStatus) ? statusGuideUrl(renderContext.getSite()) : null;
-  const StatusBadge = statusGuide ? "a" : "span";
+  // The tooltip of the badge: the short definition, whose links lead to the page that defines the statuses.
+  const statusTip = shown?.summary ? shortDefinitionHtml(shown, statusGuideUrl(renderContext.getSite())) : "";
+  const StatusBadge = statusTip ? "button" : "span";
   const icon = forgeIconUrl(node);
   const shots = screenshotItems(node);
   const screenshotsPath = childPath(node, "screenshots");
@@ -218,25 +218,30 @@ export function ForgeEntryDetail({ node }: Readonly<{ node: JCRNodeWrapper }>): 
           <h1 className={styles.title}>{title}</h1>
           <div className={styles.badges}>
             {status && (
-              <StatusBadge
-                className={clsx(styles.badge, styles.status, statusGuide && styles.statusLink)}
-                href={statusGuide ? `${statusGuide}#${statusGuideAnchor(status)}` : undefined}
-                data-status={status}
-                data-tooltip={statusSummary || undefined}
-                aria-describedby={statusSummary ? "detail-status-summary" : undefined}
-                tabIndex={!statusGuide && statusSummary ? 0 : undefined}
-              >
-                <ReviewedMedal status={status} />
-                {statusLabel}
-              </StatusBadge>
+              <div className={clsx(tipStyles.tip, styles.statusTip)} data-status-tip="">
+                {/* No link: the tooltip holds the links, and a link cannot hold another one. */}
+                <StatusBadge
+                  type={statusTip ? "button" : undefined}
+                  className={clsx(styles.badge, styles.status, statusTip && styles.statusTrigger)}
+                  data-status={status}
+                  aria-describedby={statusTip ? "detail-status-summary" : undefined}
+                  data-tip-toggle={statusTip ? "" : undefined}
+                >
+                  <ReviewedMedal status={status} />
+                  {statusLabel}
+                </StatusBadge>
+                {/* The tooltip, also the accessible description of the badge. */}
+                {statusTip && (
+                  <div
+                    id="detail-status-summary"
+                    className={tipStyles.body}
+                    data-status-tip-body=""
+                    dangerouslySetInnerHTML={{ __html: statusTip }}
+                  />
+                )}
+              </div>
             )}
-            {/* The tooltip text, as the accessible description of the badge. */}
-            {statusSummary && (
-              <span id="detail-status-summary" hidden>
-                {statusSummary}
-              </span>
-            )}
-            {statusSummary && <Island component={StatusTooltipDismiss} />}
+            {statusTip && <Island component={StatusTips} />}
           </div>
         </div>
         {/* Top-right corner: the latest-version download CTA + the "Versions" popup trigger. */}

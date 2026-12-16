@@ -10,6 +10,7 @@
   background: var(--color-surface);
   position: sticky;
   top: calc(var(--header-h) + 1rem);
+  z-index: 1; /* its status tooltips open over the grid */
 }
 
 @media (max-width: 800px) {
@@ -67,6 +68,28 @@
   color: var(--color-text-muted);
 }
 
+/* The Status label opens a tooltip that links to the page that defines the statuses (status-tip.module.css). */
+.legendTip {
+  display: inline-block;
+}
+.legendTrigger {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+.legendTrigger:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+  border-radius: 4px;
+}
+
 .facet {
   display: flex;
   align-items: center;
@@ -96,16 +119,4 @@
 .apply {
   margin-top: 0.25rem;
   width: 100%;
-}
-
-/* "What the statuses mean": the link under the Status facet to the page that defines each status. */
-.guideLink {
-  margin-top: 0.25rem;
-  font-size: 0.85rem;
-  color: var(--color-accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.guideLink:hover {
-  color: var(--color-accent-hover);
 }

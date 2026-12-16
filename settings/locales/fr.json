@@ -55,7 +55,8 @@
     }
   },
   "statusGuide": {
-    "link": "Signification des statuts",
+    "tipText": "Le statut indique qui développe un module et si Jahia le supporte.",
+    "tipLink": "Ce que signifie chaque statut",
     "title": "Statuts des modules",
     "intro": "Chaque module du store a un statut. Le statut indique qui développe le module, et si Jahia le supporte.",
     "noDefinition": "Ce statut n'a pas encore de définition."

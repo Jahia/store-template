@@ -13,7 +13,7 @@ vi.mock("@jahia/javascript-modules-library", () => ({
 const { editorStatuses, forgeStatuses, shownForgeStatus } = await import(
   "../src/components/forge/forgeStatuses"
 );
-const { statusGuideUrl } = await import("../src/components/forge/statusGuide");
+const { shortDefinitionHtml, statusGuideUrl } = await import("../src/components/forge/statusGuide");
 
 const LIST = "/sites/store/contents/module-statuses";
 
@@ -80,15 +80,90 @@ describe("shown and editor statuses", () => {
   });
 });
 
-describe("statusGuideUrl", () => {
-  const site = { getPath: () => "/sites/store", getSession: () => ({}) };
+describe("shortDefinitionHtml", () => {
+  const status = (summary: string) => ({ value: "supported", label: "Supported", summary, definition: "" });
+  const GUIDE = "/cms/render/live/en/sites/store/home/module-statuses.html";
 
-  it("links to the page of the site on the statuses template, and to none when the site has no such page", () => {
-    queryPages.mockReturnValueOnce([{ path: "/sites/store/home/module-statuses" }]);
-    expect(statusGuideUrl(site as never)).toBe("/cms/render/live/en/sites/store/home/module-statuses.html");
-    expect(queryPages.mock.lastCall?.[1]).toContain("ISDESCENDANTNODE(p, '/sites/store')");
-    expect(queryPages.mock.lastCall?.[1]).toContain("[j:templateName] = 'statuses'");
+  it("keeps the rich text of a short definition, with its links", () => {
+    const summary = '<p>Supported by <strong>Jahia</strong>. <a href="https://academy.jahia.com/support">Support</a></p>';
+    expect(shortDefinitionHtml(status(summary), GUIDE)).toBe(summary);
+  });
+
+  it("links an anchor of a status to its section on the guide page", () => {
+    const summary = '<p>Supported by Jahia. <a href="#status-supported" title="Supported">Full definition of Supported</a></p>';
+    expect(shortDefinitionHtml(status(summary), GUIDE)).toBe(
+      `<p>Supported by Jahia. <a href="${GUIDE}#status-supported" title="Supported">Full definition of Supported</a></p>`,
+    );
+  });
+
+  it("keeps the text of an anchor of a status, with no link, when the store has no guide page", () => {
+    const summary = '<p>Supported by Jahia. <a href="#status-supported">Full definition of Supported</a></p>';
+    expect(shortDefinitionHtml(status(summary), null)).toBe("<p>Supported by Jahia. Full definition of Supported</p>");
+  });
+
+  it("sanitizes a short definition that holds a script", () => {
+    expect(shortDefinitionHtml(status('<p onclick="x()">Supported<script>alert(1)</script></p>'), GUIDE)).toBe(
+      "<p>Supported</p>",
+    );
+  });
+
+  it("drops the part of a guide URL that would leave the href", () => {
+    const html = shortDefinitionHtml(status('<a href="#status-supported">Supported</a>'), '/home/a" onclick="x()');
+    expect(html).not.toContain("onclick");
+  });
+
+  it.each(["", "<p></p>", "<p>&nbsp;</p>"])("gives no tooltip for a short definition with no text: %j", (summary) => {
+    expect(shortDefinitionHtml(status(summary), GUIDE)).toBe("");
+  });
+});
+
+describe("statusGuideUrl", () => {
+  // A node of the repository, with its parent; getParent throws at the root.
+  interface Stored {
+    path: string;
+    isNodeType: (type: string) => boolean;
+    getParent: () => Stored;
+  }
+  function stored(path: string, type: string, parent?: Stored): Stored {
+    return {
+      path,
+      isNodeType: (t: string) => t === type,
+      getParent: () => {
+        if (!parent) throw new Error("root");
+        return parent;
+      },
+    };
+  }
+  const root = stored("/", "rep:root");
+  const home = stored("/sites/store/home", "jnt:page", root);
+  const page = stored("/sites/store/home/module-statuses", "jnt:page", home);
+  const area = stored("/sites/store/home/module-statuses/main", "jnt:contentList", page);
+  const onPage = stored("/sites/store/home/module-statuses/main/statuses", "jnt:contentReference", area);
+  const inFolder = stored("/sites/store/contents/statuses", "jnt:contentReference", stored("/sites/store/contents", "jnt:contentFolder", root));
+
+  function site(hasList: boolean) {
+    const session = {
+      nodeExists: (path: string) => hasList && path === LIST,
+      getNode: () => ({ getIdentifier: () => "list-id" }),
+    };
+    return { getPath: () => "/sites/store", getSession: () => session } as never;
+  }
+
+  it("links to the page that holds a reference to the status list of the site", () => {
+    queryPages.mockReturnValueOnce([inFolder, onPage]);
+    expect(statusGuideUrl(site(true))).toBe("/cms/render/live/en/sites/store/home/module-statuses.html");
+    expect(queryPages.mock.lastCall?.[1]).toContain("FROM [jnt:contentReference]");
+    expect(queryPages.mock.lastCall?.[1]).toContain("ISDESCENDANTNODE(r, '/sites/store')");
+    expect(queryPages.mock.lastCall?.[1]).toContain("[j:node] = 'list-id'");
+  });
+
+  it("links to no page when no page holds a reference to the list, or when the site has no list", () => {
+    queryPages.mockReturnValueOnce([inFolder]);
+    expect(statusGuideUrl(site(true))).toBeNull();
     queryPages.mockReturnValueOnce([]);
-    expect(statusGuideUrl(site as never)).toBeNull();
+    expect(statusGuideUrl(site(true))).toBeNull();
+    queryPages.mockClear();
+    expect(statusGuideUrl(site(false))).toBeNull();
+    expect(queryPages).not.toHaveBeenCalled();
   });
 });
