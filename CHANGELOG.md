@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed
+
+- **Filter rail in view.** On a screen wider than 800 px, the filter rail of the Store page stays below the
+  header while the visitor scrolls the module list. In a rail taller than the screen, the category list
+  scrolls. On a screen too short for the statuses, the rail scrolls with the page, as before.
+
 ## 5.2.0 (2026-12-16)
 
 **Requires `jahia-store` 5.3.0**, which defines the module status types. The template set declares the
