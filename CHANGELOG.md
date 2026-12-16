@@ -36,6 +36,11 @@ dependency `jahia-store=[5.3,6)`.
   the header is now 44 px tall, the target size of WCAG 2.2 level AAA.
   [docs/MFA-SIGN-IN.md](./docs/MFA-SIGN-IN.md) gives the setup.
 
+### Changed
+
+- **50 modules per page.** A storefront list that stores no page size now shows 50 modules per page, in
+  place of 12. The list of a new store stores none. A list that stores a page size keeps it.
+
 ## 5.1.0 (2026-11-18)
 
 **Requires `jahia-store` 5.2.0**, which defines the version security properties, the security advisories

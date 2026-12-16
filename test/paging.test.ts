@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { pageOf, VERSIONS_PAGE_PARAM, VERSIONS_PAGE_SIZE } from "../src/components/forge/paging";
+import {
+  modulesPageSize,
+  pageOf,
+  VERSIONS_PAGE_PARAM,
+  VERSIONS_PAGE_SIZE,
+} from "../src/components/forge/paging";
 
 const numbers = (count: number): number[] => Array.from({ length: count }, (_, i) => i + 1);
 
@@ -46,5 +51,19 @@ describe("versions popup paging", () => {
   it("shows at most 20 versions per page, selected by the `versions` parameter", () => {
     expect(VERSIONS_PAGE_SIZE).toBe(20);
     expect(VERSIONS_PAGE_PARAM).toBe("versions");
+  });
+});
+
+describe("storefront list paging", () => {
+  it("shows 50 modules per page when the list stores no page size above 0", () => {
+    expect(modulesPageSize(undefined)).toBe(50);
+    expect(modulesPageSize(null)).toBe(50);
+    expect(modulesPageSize(0)).toBe(50);
+    expect(modulesPageSize(-1)).toBe(50);
+  });
+
+  it("shows the page size that the list stores", () => {
+    expect(modulesPageSize(1)).toBe(1);
+    expect(modulesPageSize(9)).toBe(9);
   });
 });

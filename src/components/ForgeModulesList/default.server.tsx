@@ -15,6 +15,7 @@ import { forgeStatuses } from "~/components/forge/forgeStatuses";
 import { shortDefinitionHtml, statusGuideUrl } from "~/components/forge/statusGuide";
 import { latestReleaseDates } from "~/components/forge/versions";
 import { orderEntries } from "~/components/forge/listOrder";
+import { modulesPageSize } from "~/components/forge/paging";
 import { addSubtreeCacheDependency, LIST_CACHE_PROPERTIES } from "~/components/forge/renderCache";
 import { sql } from "~/components/forge/nodeProps";
 import { SEARCH_SITE_PARAM, searchQueryParts } from "~/components/forge/searchScope";
@@ -26,7 +27,6 @@ interface ForgeModulesListProps {
   nbOfModulePerPage?: number;
 }
 
-const DEFAULT_PAGE_SIZE = 12;
 /** Bound the matched-module fetch so an unbounded catalogue can never run away. */
 const COUNT_CAP = 5000;
 
@@ -100,8 +100,7 @@ jahiaComponent(
     const request = renderContext.getRequest();
     const basePath = startNode ? startNode.getPath() : `${site.getPath()}/contents/modules-repository`;
     addSubtreeCacheDependency(basePath, renderContext);
-    const pageSize =
-      nbOfModulePerPage && nbOfModulePerPage > 0 ? Number(nbOfModulePerPage) : DEFAULT_PAGE_SIZE;
+    const pageSize = modulesPageSize(nbOfModulePerPage);
 
     // ---- current filter state (from the URL) ----
     const term = (request.getParameter("src_terms") || "").trim();
