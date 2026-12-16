@@ -15,12 +15,14 @@
   }
 }
 
-/* Left column: holds the Status/Categories filter rail. */
+/* Left column: holds the Status/Categories filter rail. It stretches to the height of the grid, so the rail can
+   stick in it (store-filter.module.css). */
 .sidebarColumn {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
   min-width: 0;
+  align-self: stretch;
 }
 
 /* Wraps the card grid (and its truncation notice) in the layout's content column. */
