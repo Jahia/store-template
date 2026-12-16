@@ -39,6 +39,11 @@ dependency `jahia-store=[5.3,6)`.
   the header is now 44 px tall, the target size of WCAG 2.2 level AAA.
   [docs/MFA-SIGN-IN.md](./docs/MFA-SIGN-IN.md) gives the setup.
 
+### Security
+
+- DOMPurify, which cleans the rich text of the module editor in the browser before it is saved, is
+  updated to 3.5.1. The open Dependabot alerts are resolved.
+
 ## 5.1.0 (2026-11-18)
 
 **Requires `jahia-store` 5.2.0**, which defines the version security properties, the security advisories
