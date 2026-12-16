@@ -278,20 +278,23 @@ jahiaComponent(
               </fieldset>
             )}
             {categoryOptions.length > 0 && (
-              <fieldset className={filterStyles.facets}>
-                <legend className={filterStyles.legend}>{labels.categories}</legend>
-                {categoryOptions.map((c) => (
-                  <label key={c.uuid} className={filterStyles.facet}>
-                    <input
-                      type="checkbox"
-                      name="category"
-                      value={c.uuid}
-                      defaultChecked={categories.includes(c.uuid)}
-                    />
-                    <span>{c.name}</span>
-                  </label>
-                ))}
-              </fieldset>
+              // Scrolls the categories in a rail taller than the screen: a fieldset does not scroll there.
+              <div className={filterStyles.categoryScroll}>
+                <fieldset className={filterStyles.facets}>
+                  <legend className={filterStyles.legend}>{labels.categories}</legend>
+                  {categoryOptions.map((c) => (
+                    <label key={c.uuid} className={filterStyles.facet}>
+                      <input
+                        type="checkbox"
+                        name="category"
+                        value={c.uuid}
+                        defaultChecked={categories.includes(c.uuid)}
+                      />
+                      <span>{c.name}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              </div>
             )}
             {/* Filters apply on change once the island hydrates; announce it (WCAG SC 3.2.2). */}
             <p className="sr-only">{labels.autoApplyHint}</p>

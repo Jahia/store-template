@@ -12,16 +12,20 @@
 }
 
 /* On a desktop, the rail stays below the header while the list scrolls, in a column as tall as the grid
-   (forge.module.css). In a rail taller than the screen, a list with no tooltip scrolls, such as the categories:
-   the status tooltips still open over the grid. On a screen too short for the statuses, the rail scrolls away. */
+   (forge.module.css). In a rail taller than the screen, the categories scroll, and the statuses do not, so their
+   tooltips still open over the grid. On a screen too short for the statuses, the rail scrolls away. */
 @media (min-width: 801px) and (min-height: 34rem) {
   .sidebar {
     position: sticky;
     top: calc(var(--header-h) + 1rem);
     max-height: calc(100dvh - var(--header-h) - 2rem);
   }
-  .facets:not(:has([data-status-tip])) {
+  .categoryScroll {
+    min-height: 0;
     overflow-y: auto;
+    /* Room for the focus ring of a checkbox, which the scroll box would clip. */
+    margin: -0.25rem;
+    padding: 0.25rem;
   }
 }
 
