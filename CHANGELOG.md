@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed
+
+- **Where to create issues.** The module page labels the author URL *Where to create issues*, and no longer
+  *Developer website*. The module editor labels its field the same way, in English and French. The field tells
+  a visitor where to report a problem, such as Jahia Support or the GitHub issues of the module.
+
 ## 5.2.0 (2026-12-16)
 
 **Requires `jahia-store` 5.3.0**, which defines the module status types. The template set declares the

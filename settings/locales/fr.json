@@ -110,7 +110,7 @@
       "status": "Statut",
       "category": "Catégorie",
       "author": "Auteur",
-      "developerWebsite": "Site web du développeur",
+      "developerWebsite": "Où signaler un problème",
       "requiresJahia": "Nécessite Jahia",
       "released": "Publié le",
       "source": "Source",
@@ -162,7 +162,7 @@
     "faq": "FAQ",
     "license": "Licence",
     "authorEmail": "Courriel de l'auteur",
-    "authorURL": "URL de l'auteur",
+    "authorURL": "Où signaler un problème",
     "codeRepository": "Dépôt de code",
     "authorDisplay": "Affichage de l'auteur",
     "authorDisplayOptions": {

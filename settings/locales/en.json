@@ -110,7 +110,7 @@
       "status": "Status",
       "category": "Category",
       "author": "Author",
-      "developerWebsite": "Developer website",
+      "developerWebsite": "Where to create issues",
       "requiresJahia": "Requires Jahia",
       "released": "Released",
       "source": "Source",
@@ -162,7 +162,7 @@
     "faq": "FAQ",
     "license": "License",
     "authorEmail": "Author email",
-    "authorURL": "Author URL",
+    "authorURL": "Where to create issues",
     "codeRepository": "Code repository",
     "authorDisplay": "Author display",
     "authorDisplayOptions": {
