@@ -1,5 +1,7 @@
 # Changelog
 
+## Unreleased
+
 ## 5.2.0 (2026-12-16)
 
 **Requires `jahia-store` 5.3.0**, which defines the module status types. The template set declares the
